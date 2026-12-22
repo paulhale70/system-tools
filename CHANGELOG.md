@@ -32,6 +32,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   report shown in the tab. When the app isn't elevated it says which
   dumps may be hidden and offers to restart as administrator.
 
+### Known gaps
+
+- **Kernel and live-dump parsing is not yet re-validated.** The 1.4.1
+  logic for blue-screen and `LiveKernelReports` dumps was moved into
+  the shared `Invoke-DumpAnalysis` function in #8 without an available
+  kernel dump to run against. The branching is unchanged in shape, but
+  the next real BSOD or live dump is the first end-to-end test.
+
 ## [1.5.0] - 2026-11-11
 
 Reports and trend history can live in a synced folder, and a code
