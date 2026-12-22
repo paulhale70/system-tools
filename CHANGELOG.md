@@ -6,6 +6,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
+Analyze any crash dump and get a plain-English explanation: blue
+screens, recovered hangs, app crashes, or a `.dmp` someone sent you.
+A dedicated Crash dumps tab lists them, Analyze (or double-click)
+shows the report in-app; a standalone `analyze-dump.ps1` covers the
+same ground from the command line.
+
 ### diagnostics/
 
 - **New: `analyze-dump.ps1`** analyzes any crash dump and explains it
