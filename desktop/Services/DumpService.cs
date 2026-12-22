@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
@@ -74,7 +75,9 @@ public sealed class DumpService
         catch (OperationCanceledException)
         {
             // cdb.exe runs as a child; take it down too.
-            try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+            try { p.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { } // already exited
+            catch (Win32Exception) { }            // can't be terminated (rare)
             throw;
         }
         finally

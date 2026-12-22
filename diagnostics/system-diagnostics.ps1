@@ -1085,7 +1085,6 @@ function Invoke-DumpAnalysis {
             $hint = if ($r.ExceptionCode) { $script:EXCEPTION_HINTS[$r.ExceptionCode] }
             $what = if ($hint) { ($hint -split ':')[0] } elseif ($r.ExceptionCode) { 'exception' } else { 'crash' }
             $code = if ($r.ExceptionCode) { " (0x$($r.ExceptionCode))" } else { '' }
-            $r.Headline = "$proc crashed: $what$code$inWhere."
             $exType = if ($r.ExceptionText) { " ($($r.ExceptionText))" } else { '' }
             $r.Headline = "$proc crashed: $what$exType$code$inWhere."
             $advice = if ($hint) { (($hint -split ':', 2)[1]).Trim() } else { 'See the debugger output for details.' }
