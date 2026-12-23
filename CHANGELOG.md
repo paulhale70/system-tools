@@ -6,6 +6,27 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### desktop/
+
+- **Visual restyle** towards a Fluent-ish, Windows-11-feel modern UI.
+  - Split the theme palette into `Themes/Light.xaml` and
+    `Themes/Dark.xaml`; `App.xaml.cs` reads
+    `HKCU\...\Personalize\AppsUseLightTheme` at startup and loads the
+    matching one. All brushes are `DynamicResource` bindings so the
+    whole app repaints with the chosen theme.
+  - New `Themes/Controls.xaml` ships modern styles for `Window`,
+    `Button` (secondary by default, with `PrimaryButton` and
+    `SubtleButton` opt-ins), `TextBox`, `CheckBox`, and the sidebar
+    `NavButton` (rounded, accent indicator bar, hover state). All
+    with proper hover / pressed / focus / disabled visuals.
+  - Typography moved to `Segoe UI Variable` where available.
+  - Legacy brush keys (`BgBrush`, `PanelBrush`, `BorderBrush`,
+    `TextBrush`, `MutedBrush`, `AccentBrush`, `OkBrush`, `WarnBrush`,
+    `FailBrush`) retained so every existing View paints correctly
+    without needing changes.
+  - `MainWindow` sidebar is tightened, header subtitle sits at the
+    right edge, status bar padding bumped.
+
 ## [1.6.0] - 2026-12-22
 
 Analyze any crash dump and get a plain-English explanation: blue
