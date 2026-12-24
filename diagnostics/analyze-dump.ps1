@@ -35,6 +35,17 @@
 .PARAMETER SymbolCache
     Where downloaded symbols are cached. Default: %TEMP%\SymbolCache.
 
+.PARAMETER ExtraSymbolPath
+    One or more extra symbol folders - PDB files for a vendor driver or
+    your own app. Added after the Microsoft public symbol server, so
+    cdb finds local symbols for images the server doesn't have.
+
+.PARAMETER ScanPath
+    One or more extra folders to walk for dump files, in addition to the
+    standard Windows locations. Recursive, honours the same -Days cutoff.
+    Use it for an app's own CrashDumps folder, or a Downloads folder full
+    of .dmp files sent to you.
+
 .PARAMETER JsonOut
     Also write the results as JSON to this file (used by the desktop app).
     With -List, writes the dump list instead.
@@ -60,6 +71,8 @@ param(
     [int]$Days = 90,
     [string]$ReportRoot,
     [string]$SymbolCache = (Join-Path $env:TEMP 'SymbolCache'),
+    [string[]]$ExtraSymbolPath,
+    [string[]]$ScanPath,
     [string]$JsonOut,
     [switch]$NoOpen
 )
@@ -86,7 +99,7 @@ function ConvertTo-DumpRow($d) {
 }
 
 $elevated = Test-Elevated
-$dumps = @(Get-CrashDumpFiles -Days $Days -IncludeKernelDump)
+$dumps = @(Get-CrashDumpFiles -Days $Days -IncludeKernelDump -ExtraPath $ScanPath)
 $hiddenNote = if (-not $elevated) {
     'Not running as administrator, so blue-screen and hang dumps (C:\Windows\Minidump, LiveKernelReports, MEMORY.DMP) may be missing or unreadable.'
 }
@@ -147,7 +160,7 @@ $results = @(foreach ($p in $Path) {
     $size = if (Test-Path -LiteralPath $p) { (Get-Item -LiteralPath $p).Length / 1MB } else { 0 }
     $slow = if ($size -gt 1024) { ' This is a large dump; it can take a long time.' } else { '' }
     Write-Host "Analyzing $(Split-Path $p -Leaf). The first analysis downloads symbols and can take a few minutes.$slow"
-    Invoke-DumpAnalysis -Path $p -Cdb $cdb -SymbolCache $SymbolCache -Kind $(if ($known) { $known.Kind })
+    Invoke-DumpAnalysis -Path $p -Cdb $cdb -SymbolCache $SymbolCache -ExtraSymbolPath $ExtraSymbolPath -Kind $(if ($known) { $known.Kind })
 })
 
 # Text: summary plus each dump's full debugger output.
