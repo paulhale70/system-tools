@@ -33,6 +33,16 @@ visual refresh with first-class dark mode.
   `WindowsApps` folder can't be listed by a normal user, so dump
   analysis said "debugger not installed". It now asks Windows for the
   package's install path, and reuses an earlier copy as a fallback.
+- **Fix: dump analysis walked the DriverStore recursively on every
+  module lookup.** `C:\Windows\System32\DriverStore\FileRepository`
+  holds tens of thousands of files on a loaded laptop; a run that
+  analyzed nine dumps could add several minutes with no visible
+  progress. Results are now cached per filename for the whole run,
+  and the recursion is skipped entirely for non-`.sys` names
+  (DriverStore only holds driver payload).
+- Harden `Invoke-DumpAnalysis` against an `$script:EXCEPTION_HINTS`
+  entry without a `:` separator: the trailing `Substring(0, 1)` call
+  no longer throws on an empty advice string.
 
 ### desktop/
 
@@ -78,6 +88,25 @@ visual refresh with first-class dark mode.
   - Dark accent brightened from `#7E82F0` to `#9398F4` so the Run
     button reads stronger against the dark panel; matching hover
     and pressed shades shifted up with it.
+  - **Fix: live theme switching only repainted the chrome.** Every
+    view bound brushes via `StaticResource`, which resolves once at
+    load time and never re-reads when the merged palette dictionary
+    is swapped. Flipping Windows light/dark at runtime left the
+    content area (Run, Dashboard, Diff, Crash dumps, Plugins,
+    Settings) in the startup theme. All six views now use
+    `DynamicResource` for palette keys.
+  - **Fix: hardcoded pastel pills and banners were illegible in
+    dark mode.** The Crash dumps "not elevated" banner and Kind
+    pill, the Run tab's OK/WARN/FAIL count pills, and the Plugins
+    grid alternating-row background all hardcoded light pastels.
+    New `OkSurfaceBrush`, `WarnSurfaceBrush`, `FailSurfaceBrush`,
+    `AccentSurfaceBrush` and `AltRowBrush` tokens are defined
+    per-theme.
+  - **Fix: "Restart as administrator" shut the app down into a
+    `dotnet.exe` help dialog** when the app was launched via
+    `dotnet exec SystemTools.Desktop.dll` (the Smart App Control
+    workaround). `DumpsViewModel.RestartAsAdmin` now detects the
+    `dotnet.exe` host and re-launches with `exec <assembly>.dll`.
 
 ### Known gaps
 

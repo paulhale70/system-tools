@@ -41,4 +41,11 @@
     <!-- Nav highlight (for sidebar selected state) -->
     <SolidColorBrush x:Key="NavSelectedBg" Color="#E8E9FC" />
     <SolidColorBrush x:Key="NavHoverBg"    Color="#F0F0F0" />
+
+    <!-- Semantic surface tints for pills and banners. -->
+    <SolidColorBrush x:Key="OkSurfaceBrush"      Color="#DCFCE7" />
+    <SolidColorBrush x:Key="WarnSurfaceBrush"    Color="#FEF3C7" />
+    <SolidColorBrush x:Key="FailSurfaceBrush"    Color="#FEE2E2" />
+    <SolidColorBrush x:Key="AccentSurfaceBrush"  Color="#EEF2FF" />
+    <SolidColorBrush x:Key="AltRowBrush"         Color="#F3F4F6" />
 </ResourceDictionary>

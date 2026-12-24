@@ -79,12 +79,13 @@ public sealed class DumpsViewModel : ViewModelBase
         _setStatus("Looking for crash dumps...");
         try
         {
+            var previousPath = _selected?.Path;
             var list = await _service.ListAsync();
             Dumps.Clear();
             foreach (var d in list.Dumps) Dumps.Add(d);
             IsElevated = list.Elevated;
             Note = list.Note;
-            SelectedDump ??= Dumps.FirstOrDefault();
+            SelectedDump = Dumps.FirstOrDefault(d => d.Path == previousPath) ?? Dumps.FirstOrDefault();
             _setStatus(Dumps.Count == 0 ? "No crash dumps from the last 90 days." : $"Found {Dumps.Count} crash dump(s).");
         }
         catch (Exception ex) { _setStatus("Couldn't list dumps: " + ex.Message); }
@@ -148,9 +149,27 @@ public sealed class DumpsViewModel : ViewModelBase
     {
         var exe = Environment.ProcessPath;
         if (exe is null) return;
+        var psi = new ProcessStartInfo { UseShellExecute = true, Verb = "runas" };
+        // When launched via `dotnet exec SystemTools.Desktop.dll` (the Smart App
+        // Control workaround), ProcessPath is dotnet.exe. Re-launching that
+        // elevated with no arguments just opens a help dialog, so hand it the
+        // assembly path. Keep exec+quoted path: `dotnet SystemTools.Desktop.dll`
+        // without exec also works.
+        if (Path.GetFileName(exe).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            var dll = typeof(DumpsViewModel).Assembly.Location;
+            if (string.IsNullOrEmpty(dll)) return;
+            psi.FileName = exe;
+            psi.ArgumentList.Add("exec");
+            psi.ArgumentList.Add(dll);
+        }
+        else
+        {
+            psi.FileName = exe;
+        }
         try
         {
-            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
+            Process.Start(psi);
             Application.Current.Shutdown();
         }
         catch (System.ComponentModel.Win32Exception)

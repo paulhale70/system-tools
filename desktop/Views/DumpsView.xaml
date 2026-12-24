@@ -10,8 +10,8 @@
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="{StaticResource BgBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+        <Border Grid.Row="0" Background="{DynamicResource BgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Analyze" Style="{StaticResource PrimaryButton}"
                         Click="OnAnalyzeClick" IsEnabled="{Binding CanAnalyze}"
@@ -27,12 +27,12 @@
         </Border>
 
         <!-- Not elevated: blue-screen dumps are hidden -->
-        <Border Grid.Row="1" Background="#FEF3C7" Padding="20,8"
+        <Border Grid.Row="1" Background="{DynamicResource WarnSurfaceBrush}" Padding="20,8"
                 Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Restart as administrator" Padding="10,4"
                         Click="OnElevateClick" />
-                <TextBlock Text="{Binding Note}" Foreground="{StaticResource WarnBrush}"
+                <TextBlock Text="{Binding Note}" Foreground="{DynamicResource WarnBrush}"
                            TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
             </DockPanel>
         </Border>
@@ -44,15 +44,15 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Padding="16,12,16,8"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Crash dumps, last 90 days" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding Dumps.Count, StringFormat=' ({0})'}"
-                                       Foreground="{StaticResource MutedBrush}" />
+                                       Foreground="{DynamicResource MutedBrush}" />
                         </StackPanel>
                     </Border>
                     <ListBox ItemsSource="{Binding Dumps}"
@@ -73,12 +73,12 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Written}" FontWeight="SemiBold" />
-                                    <Border Grid.Row="0" Grid.Column="1" Background="#EEF2FF" CornerRadius="999" Padding="8,1">
-                                        <TextBlock Text="{Binding Kind}" Foreground="{StaticResource AccentBrush}"
+                                    <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="999" Padding="8,1">
+                                        <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource AccentBrush}"
                                                    FontSize="10" FontWeight="SemiBold" />
                                     </Border>
                                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"
                                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}">
                                         <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" &#183; " /><Run Text="{Binding SizeText, Mode=OneWay}" />
                                     </TextBlock>
@@ -89,7 +89,7 @@
                 </DockPanel>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="1" Background="{StaticResource BorderBrush}"
+            <GridSplitter Grid.Column="1" Width="1" Background="{DynamicResource BorderBrush}"
                           HorizontalAlignment="Center" VerticalAlignment="Stretch" />
 
             <Grid Grid.Column="2">
@@ -98,8 +98,8 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460"
                             Visibility="{Binding HasReport, Converter={StaticResource InvertedBoolToVis}}">
                     <TextBlock Text="Crash dump analysis" FontSize="16"
-                               Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding Message}" Foreground="{StaticResource MutedBrush}"
+                               Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Message}" Foreground="{DynamicResource MutedBrush}"
                                Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center" />
                     <ProgressBar IsIndeterminate="True" Height="4" Width="240" Margin="0,14,0,0"
                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />

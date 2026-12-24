@@ -34,6 +34,7 @@ is a separate app, so it now has its own repository:
 - Diagnostics for non-technical users:
   [`diagnostics/INSTRUCTIONS-FOR-USERS.md`](diagnostics/INSTRUCTIONS-FOR-USERS.md)
 - Desktop GUI: [`desktop/README.md`](desktop/README.md)
+- Desktop app, how to use: [`desktop/HOWTO.md`](desktop/HOWTO.md)
 - Web dashboard: [`web/README.md`](web/README.md)
 
 ## Layout

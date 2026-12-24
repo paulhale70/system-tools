@@ -12,8 +12,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource BgBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+        <Border Grid.Row="0" Background="{DynamicResource BgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Run Diagnostics"
                         Style="{StaticResource PrimaryButton}"
@@ -31,20 +31,20 @@
                           IsChecked="{Binding AnalyzeKernelDumpEnabled}" />
                 <TextBlock Text="Network capture:"
                            Margin="20,0,6,0" VerticalAlignment="Center"
-                           Foreground="{StaticResource MutedBrush}" />
+                           Foreground="{DynamicResource MutedBrush}" />
                 <TextBox Width="60" VerticalAlignment="Center" VerticalContentAlignment="Center"
                          Text="{Binding CaptureNetSeconds, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="seconds (0 = off)"
                            Margin="6,0,0,0" VerticalAlignment="Center"
-                           Foreground="{StaticResource MutedBrush}" />
+                           Foreground="{DynamicResource MutedBrush}" />
                 <TextBlock Text="Task Manager sample:"
                            Margin="20,0,6,0" VerticalAlignment="Center"
-                           Foreground="{StaticResource MutedBrush}" />
+                           Foreground="{DynamicResource MutedBrush}" />
                 <TextBox Width="60" VerticalAlignment="Center" VerticalContentAlignment="Center"
                          Text="{Binding PerfSampleSeconds, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="seconds (0 = off)"
                            Margin="6,0,0,0" VerticalAlignment="Center"
-                           Foreground="{StaticResource MutedBrush}" />
+                           Foreground="{DynamicResource MutedBrush}" />
             </StackPanel>
         </Border>
 
@@ -55,15 +55,15 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Padding="16,12,16,8"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="History" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding History.Count, StringFormat=' ({0})'}"
-                                       Foreground="{StaticResource MutedBrush}" />
+                                       Foreground="{DynamicResource MutedBrush}" />
                         </StackPanel>
                     </Border>
                     <ListBox ItemsSource="{Binding History}"
@@ -86,22 +86,22 @@
                                     <TextBlock Grid.Row="0" Grid.Column="0"
                                                Text="{Binding DisplayDate}" FontWeight="SemiBold" />
                                     <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
-                                        <Border Background="#DCFCE7" CornerRadius="999" Padding="6,1" Margin="2,0">
-                                            <TextBlock Text="{Binding OkCount}" Foreground="{StaticResource OkBrush}"
+                                        <Border Background="{DynamicResource OkSurfaceBrush}" CornerRadius="999" Padding="6,1" Margin="2,0">
+                                            <TextBlock Text="{Binding OkCount}" Foreground="{DynamicResource OkBrush}"
                                                        FontSize="10" FontWeight="SemiBold" />
                                         </Border>
-                                        <Border Background="#FEF3C7" CornerRadius="999" Padding="6,1" Margin="2,0">
-                                            <TextBlock Text="{Binding WarnCount}" Foreground="{StaticResource WarnBrush}"
+                                        <Border Background="{DynamicResource WarnSurfaceBrush}" CornerRadius="999" Padding="6,1" Margin="2,0">
+                                            <TextBlock Text="{Binding WarnCount}" Foreground="{DynamicResource WarnBrush}"
                                                        FontSize="10" FontWeight="SemiBold" />
                                         </Border>
-                                        <Border Background="#FEE2E2" CornerRadius="999" Padding="6,1" Margin="2,0">
-                                            <TextBlock Text="{Binding FailCount}" Foreground="{StaticResource FailBrush}"
+                                        <Border Background="{DynamicResource FailSurfaceBrush}" CornerRadius="999" Padding="6,1" Margin="2,0">
+                                            <TextBlock Text="{Binding FailCount}" Foreground="{DynamicResource FailBrush}"
                                                        FontSize="10" FontWeight="SemiBold" />
                                         </Border>
                                     </StackPanel>
                                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
                                                Text="{Binding ProjectAndHost}"
-                                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                                Margin="0,2,0,0" />
                                 </Grid>
                             </DataTemplate>
@@ -110,7 +110,7 @@
                 </DockPanel>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="1" Background="{StaticResource BorderBrush}"
+            <GridSplitter Grid.Column="1" Width="1" Background="{DynamicResource BorderBrush}"
                           HorizontalAlignment="Center" VerticalAlignment="Stretch" />
 
             <Grid Grid.Column="2">
@@ -120,10 +120,10 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                             Visibility="{Binding HasSelectedReport, Converter={StaticResource InvertedBoolToVis}}">
                     <TextBlock Text="No report selected"
-                               FontSize="16" Foreground="{StaticResource MutedBrush}"
+                               FontSize="16" Foreground="{DynamicResource MutedBrush}"
                                HorizontalAlignment="Center" />
                     <TextBlock Text="Run diagnostics or pick an entry from the history list."
-                               Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0"
                                HorizontalAlignment="Center" />
                 </StackPanel>
             </Grid>

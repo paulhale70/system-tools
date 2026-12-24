@@ -74,10 +74,10 @@ public sealed class DumpService
         }
         catch (OperationCanceledException)
         {
-            // cdb.exe runs as a child; take it down too.
+            // cdb.exe runs as a child; take it down too. Swallow every kill
+            // failure so the original OCE is what propagates to the caller.
             try { p.Kill(entireProcessTree: true); }
-            catch (InvalidOperationException) { } // already exited
-            catch (Win32Exception) { }            // can't be terminated (rare)
+            catch { }
             throw;
         }
         finally

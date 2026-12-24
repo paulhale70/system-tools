@@ -8,10 +8,10 @@
         <StackPanel x:Name="ErrorPanel" Visibility="Collapsed"
                     HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
             <TextBlock Text="Dashboard could not start"
-                       FontSize="16" Foreground="{StaticResource MutedBrush}"
+                       FontSize="16" Foreground="{DynamicResource MutedBrush}"
                        HorizontalAlignment="Center" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" TextAlignment="Center"
-                       Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0" />
+                       Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" />
         </StackPanel>
     </Grid>
 </UserControl>

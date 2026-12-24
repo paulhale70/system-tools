@@ -7,13 +7,13 @@
             <TextBlock Text="Settings" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16" />
 
             <!-- Scheduled run -->
-            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                    CornerRadius="6" Background="{StaticResource PanelBrush}"
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="6" Background="{DynamicResource PanelBrush}"
                     Padding="20" Margin="0,0,0,16" DataContext="{Binding Settings}">
                 <StackPanel>
                     <TextBlock Text="Weekly scheduled run" FontWeight="SemiBold" />
                     <TextBlock Text="Registers a Windows Scheduled Task that runs system-diagnostics.ps1 on a weekly cadence. No elevation required for non-admin captures."
-                               Foreground="{StaticResource MutedBrush}" FontSize="12"
+                               Foreground="{DynamicResource MutedBrush}" FontSize="12"
                                TextWrapping="Wrap" Margin="0,4,0,12" />
 
                     <CheckBox Content="Enabled" IsChecked="{Binding ScheduleEnabled}" Margin="0,0,0,8" />
@@ -24,7 +24,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="Time:" VerticalAlignment="Center" Margin="0,0,8,0" Width="60" />
                         <TextBox Text="{Binding ScheduleTime, UpdateSourceTrigger=PropertyChanged}" Width="80" />
-                        <TextBlock Text="HH:MM (24-hour)" Foreground="{StaticResource MutedBrush}"
+                        <TextBlock Text="HH:MM (24-hour)" Foreground="{DynamicResource MutedBrush}"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <CheckBox Content="Sanitize PII in scheduled runs"
@@ -34,19 +34,19 @@
                         <Button Content="Apply" Style="{StaticResource PrimaryButton}"
                                 Click="OnApplyScheduleClick" Padding="14,7" />
                         <TextBlock Text="{Binding ScheduleStatus}"
-                                   Foreground="{StaticResource MutedBrush}"
+                                   Foreground="{DynamicResource MutedBrush}"
                                    Margin="16,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <!-- Updates -->
-            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                    CornerRadius="6" Background="{StaticResource PanelBrush}"
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="6" Background="{DynamicResource PanelBrush}"
                     Padding="20" Margin="0,0,0,16" DataContext="{Binding Settings}">
                 <StackPanel>
                     <TextBlock Text="Updates" FontWeight="SemiBold" />
-                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
                                Margin="0,4,0,12">
                         Checks github.com/paulhale70/System-tools for the latest release.
                     </TextBlock>
@@ -68,7 +68,7 @@
                                 IsEnabled="{Binding UpdateAvailable}" />
                     </StackPanel>
                     <TextBlock Text="{Binding UpdateStatus}"
-                               Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" />
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0" />
                 </StackPanel>
             </Border>
 
