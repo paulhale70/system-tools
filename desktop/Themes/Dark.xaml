@@ -7,7 +7,7 @@
     <Color x:Key="BorderColor">#3A3A3A</Color>
     <Color x:Key="TextColor">#F3F3F3</Color>
     <Color x:Key="MutedColor">#A0A0A0</Color>
-    <Color x:Key="AccentColor">#7E82F0</Color>
+    <Color x:Key="AccentColor">#9398F4</Color>
     <Color x:Key="OkColor">#4CAF50</Color>
     <Color x:Key="WarnColor">#FFC83D</Color>
     <Color x:Key="FailColor">#FF6B5F</Color>
@@ -30,8 +30,8 @@
     <SolidColorBrush x:Key="InputBgBrush"        Color="#2D2D2D" />
     <SolidColorBrush x:Key="InputBorderBrush"    Color="#555555" />
     <SolidColorBrush x:Key="SelectionBrush"      Color="#3B3E8A" />
-    <SolidColorBrush x:Key="AccentHoverBrush"    Color="#8E92F2" />
-    <SolidColorBrush x:Key="AccentPressedBrush"  Color="#6D71E0" />
+    <SolidColorBrush x:Key="AccentHoverBrush"    Color="#A8ACF6" />
+    <SolidColorBrush x:Key="AccentPressedBrush"  Color="#8488EF" />
     <SolidColorBrush x:Key="DisabledBrush"       Color="#6E6E6E" />
 
     <SolidColorBrush x:Key="NavSelectedBg" Color="#363859" />
