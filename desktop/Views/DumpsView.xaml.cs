@@ -48,4 +48,14 @@ public partial class DumpsView : UserControl
         };
         if (dlg.ShowDialog(Window.GetWindow(this)) == true) await Vm.AnalyzeAsync(dlg.FileName);
     }
+
+    private async void OnScanFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (Vm is null) return;
+        var dlg = new OpenFolderDialog
+        {
+            Title = "Pick a folder to scan for crash dumps (recursive)",
+        };
+        if (dlg.ShowDialog(Window.GetWindow(this)) == true) await Vm.ScanFolderAsync(dlg.FolderName);
+    }
 }

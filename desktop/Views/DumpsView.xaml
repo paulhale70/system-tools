@@ -20,6 +20,9 @@
                         Click="OnBrowseClick" IsEnabled="{Binding CanStart}" />
                 <Button Content="Refresh list" Margin="8,0,0,0" Padding="12,6"
                         Click="OnRefreshClick" IsEnabled="{Binding CanStart}" />
+                <Button Content="Scan folder..." Margin="8,0,0,0" Padding="12,6"
+                        Click="OnScanFolderClick" IsEnabled="{Binding CanStart}"
+                        ToolTip="Walk a folder (recursively) for .dmp / .mdmp / .hdmp files. For persistent scan folders, add them in Settings." />
                 <Button Content="Cancel" Margin="8,0,0,0" Padding="12,6"
                         Click="OnCancelClick"
                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />

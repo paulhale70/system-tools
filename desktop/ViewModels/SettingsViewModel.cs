@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using SystemTools.Desktop.Services;
 
@@ -7,6 +8,7 @@ public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly ScheduledTaskService? _sched;
     private readonly UpdateChecker _updates = new();
+    private readonly AppSettings _settings;
 
     private bool _scheduleEnabled;
     private DayOfWeek _scheduleDay = DayOfWeek.Sunday;
@@ -19,14 +21,54 @@ public sealed class SettingsViewModel : ViewModelBase
     private string _releaseUrl = "";
     private bool _updateAvailable;
 
-    public SettingsViewModel(string? systemDiagnosticsScriptPath)
+    public SettingsViewModel(string? systemDiagnosticsScriptPath, AppSettings settings)
     {
+        _settings = settings;
         if (systemDiagnosticsScriptPath is not null)
             _sched = new ScheduledTaskService(systemDiagnosticsScriptPath);
 
         CurrentVersion = _updates.CurrentVersion;
         ScheduleEnabled = _sched?.Exists() ?? false;
         ScheduleStatus = ScheduleEnabled ? "Scheduled task is active." : "No scheduled task registered.";
+
+        foreach (var p in settings.ExtraDumpScanPaths) ExtraDumpScanPaths.Add(p);
+        foreach (var p in settings.ExtraSymbolPaths)   ExtraSymbolPaths.Add(p);
+    }
+
+    /// <summary>Extra folders the Crash dumps tab walks each refresh.</summary>
+    public ObservableCollection<string> ExtraDumpScanPaths { get; } = new();
+
+    /// <summary>Extra symbol folders (PDBs) passed to cdb on every analyze.</summary>
+    public ObservableCollection<string> ExtraSymbolPaths { get; } = new();
+
+    public void AddExtraDumpScanPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || ExtraDumpScanPaths.Contains(path)) return;
+        ExtraDumpScanPaths.Add(path);
+        _settings.ExtraDumpScanPaths = ExtraDumpScanPaths.ToList();
+        _settings.Save();
+    }
+
+    public void RemoveExtraDumpScanPath(string path)
+    {
+        if (!ExtraDumpScanPaths.Remove(path)) return;
+        _settings.ExtraDumpScanPaths = ExtraDumpScanPaths.ToList();
+        _settings.Save();
+    }
+
+    public void AddExtraSymbolPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || ExtraSymbolPaths.Contains(path)) return;
+        ExtraSymbolPaths.Add(path);
+        _settings.ExtraSymbolPaths = ExtraSymbolPaths.ToList();
+        _settings.Save();
+    }
+
+    public void RemoveExtraSymbolPath(string path)
+    {
+        if (!ExtraSymbolPaths.Remove(path)) return;
+        _settings.ExtraSymbolPaths = ExtraSymbolPaths.ToList();
+        _settings.Save();
     }
 
     public bool ScheduleEnabled { get => _scheduleEnabled; set => Set(ref _scheduleEnabled, value); }

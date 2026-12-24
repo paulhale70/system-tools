@@ -31,10 +31,11 @@ public sealed class MainViewModel : ViewModelBase
         { _statusMessage = "Diagnostics scripts unavailable: " + ex.Message; _canRun = false; }
 
         var scriptPath = _runner?.ScriptPath;
+        var settings = AppSettings.Load();
         Diff     = new DiffViewModel(scriptPath);
-        Dumps    = new DumpsViewModel(scriptPath, msg => StatusMessage = msg);
+        Dumps    = new DumpsViewModel(scriptPath, settings, msg => StatusMessage = msg);
         Plugins  = new PluginsViewModel(scriptPath);
-        Settings = new SettingsViewModel(scriptPath);
+        Settings = new SettingsViewModel(scriptPath, settings);
 
         ReloadHistory();
         if (History.Count > 0) SelectedRun = History[0];
