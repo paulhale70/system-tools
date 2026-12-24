@@ -19,13 +19,13 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                <TextBlock Text="Old run" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                <TextBlock Text="Old run" Foreground="{DynamicResource MutedBrush}" FontSize="11"
                            FontWeight="SemiBold" />
                 <ComboBox ItemsSource="{Binding Runs}" SelectedItem="{Binding OldRun}"
                           DisplayMemberPath="DisplayDate" Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="8,0,8,0">
-                <TextBlock Text="New run" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                <TextBlock Text="New run" Foreground="{DynamicResource MutedBrush}" FontSize="11"
                            FontWeight="SemiBold" />
                 <ComboBox ItemsSource="{Binding Runs}" SelectedItem="{Binding NewRun}"
                           DisplayMemberPath="DisplayDate" Margin="0,4,0,0" />
@@ -37,8 +37,8 @@
                     IsEnabled="{Binding CanCompare}" />
         </Grid>
 
-        <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                Background="{StaticResource PanelBrush}" CornerRadius="6">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                Background="{DynamicResource PanelBrush}" CornerRadius="6">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <TextBox Text="{Binding Diff.Output, Mode=OneWay}"
                          FontFamily="Consolas, ui-monospace, monospace"

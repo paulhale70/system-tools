@@ -36,4 +36,11 @@
 
     <SolidColorBrush x:Key="NavSelectedBg" Color="#363859" />
     <SolidColorBrush x:Key="NavHoverBg"    Color="#333333" />
+
+    <!-- Semantic surface tints for pills and banners. -->
+    <SolidColorBrush x:Key="OkSurfaceBrush"      Color="#0F3B1F" />
+    <SolidColorBrush x:Key="WarnSurfaceBrush"    Color="#3F2E15" />
+    <SolidColorBrush x:Key="FailSurfaceBrush"    Color="#3F1818" />
+    <SolidColorBrush x:Key="AccentSurfaceBrush"  Color="#2E3153" />
+    <SolidColorBrush x:Key="AltRowBrush"         Color="#262626" />
 </ResourceDictionary>
