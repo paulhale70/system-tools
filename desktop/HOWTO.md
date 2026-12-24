@@ -60,7 +60,7 @@ Get-MpComputerStatus | Select-Object -ExpandProperty SmartAppControlState
 ```
 
 If it says `On`, run the managed DLL through the system-installed
-(signed) `dotnet.exe` instead of the launcher stub:
+(signed) `dotnet.exe` instead of the launcher stub. The one-shot form:
 
 ```powershell
 cd <where you saved the exe>
@@ -70,6 +70,24 @@ dotnet exec .\SystemTools.Desktop.dll
 (If you only have the single-file `.exe`, extract once with
 `.\SystemTools.Desktop.exe --extract .`, or build from source with
 `desktop\build.bat`.)
+
+For a double-clickable **System Tools** shortcut on your Desktop that
+does the same thing, run `desktop\Install-DesktopLauncher.ps1` once:
+
+```powershell
+# From the repo root, after a Release build:
+.\desktop\Install-DesktopLauncher.ps1
+
+# Or point it at a specific DLL and pin a Start Menu entry too:
+.\desktop\Install-DesktopLauncher.ps1 `
+    -DllPath 'C:\Apps\SystemTools\SystemTools.Desktop.dll' `
+    -StartMenu
+```
+
+The script creates a `.lnk` whose target is the signed system
+`dotnet.exe` with `exec "<dll>"` as arguments, so Smart App Control
+leaves it alone. No console window flashes on launch — `dotnet.exe`
+starts the GUI process and returns.
 
 The app detects this mode and does the right thing when you click
 **Restart as administrator** on the Crash dumps banner.
