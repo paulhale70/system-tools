@@ -6,6 +6,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### diagnostics/
+
+- `analyze-dump.ps1` gains `-ScanPath <path[]>` for extra folders to
+  walk for dumps (recursive, same `-Days` cutoff) and
+  `-ExtraSymbolPath <path[]>` for PDB folders added after the
+  Microsoft public symbol server. Both are passed straight through
+  to `Get-CrashDumpFiles` / `Invoke-DumpAnalysis`.
+- `system-diagnostics.ps1` top-level gains `-ExtraSymbolPath`,
+  plumbed through `Invoke-SystemDiagnostics` into the dump section
+  so the collector's own analyses can also see your extra symbols.
+
+### desktop/
+
+- **New Crash dumps toolbar button, "Scan folder..."**: pick any
+  folder and the tab walks it recursively for `*.dmp` / `*.mdmp` /
+  `*.hdmp`, in addition to the standard Windows locations. One-shot
+  for the session; for persistent sources use Settings.
+- **New Settings section, "Crash dumps":** two folder-list editors
+  with Add folder.../Remove buttons.
+  - **Extra scan folders** — followed on every Crash dumps refresh.
+  - **Extra symbol folders** — passed to the debugger on every
+    Analyze, so PDBs for your own apps or a vendor driver are
+    resolved alongside the Microsoft public symbols.
+- Settings now persist to `%LOCALAPPDATA%\SystemTools\settings.json`
+  (new `AppSettings` service). Only the two new lists live there so
+  far; the schedule and update settings still read from their
+  current sources.
+
 ## [1.6.0] - 2026-12-22
 
 Analyze any crash dump and get a plain-English explanation: blue
