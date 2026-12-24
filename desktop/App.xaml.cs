@@ -9,21 +9,22 @@ public partial class App : Application
     {
         base.OnStartup(e);
         if (SystemBackdrop.IsSystemInDarkMode())
-            SwapTheme("Themes/Dark.xaml");
+            ApplyTheme(dark: true);
     }
 
     /// <summary>
-    /// Replace the first merged dictionary (the theme palette) with the given
-    /// pack URI target. Controls that use DynamicResource for brush keys pick
-    /// up the swap immediately.
+    /// Swap the first merged dictionary (the theme palette) between
+    /// Light.xaml and Dark.xaml. Controls that use DynamicResource for
+    /// brush keys repaint immediately.
     /// </summary>
-    private static void SwapTheme(string themeUri)
+    public static void ApplyTheme(bool dark)
     {
+        var uri = dark ? "Themes/Dark.xaml" : "Themes/Light.xaml";
         var dicts = Current.Resources.MergedDictionaries;
         if (dicts.Count == 0) return;
         dicts[0] = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/" + themeUri, UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/" + uri, UriKind.Absolute),
         };
     }
 }

@@ -70,6 +70,11 @@ visual refresh with first-class dark mode.
     bar they'd get today. New helper lives in
     `Services/SystemBackdrop.cs`; `MainWindow` applies it in
     `OnSourceInitialized`.
+  - **Live theme switching**: `MainWindow` hooks `WM_SETTINGCHANGE`
+    with `lParam == "ImmersiveColorSet"` and re-swaps the merged
+    palette dictionary plus the DWM dark title bar attribute. Flip
+    Windows between light and dark in Settings and the running app
+    repaints without a restart.
   - Dark accent brightened from `#7E82F0` to `#9398F4` so the Run
     button reads stronger against the dark panel; matching hover
     and pressed shades shifted up with it.
