@@ -5,7 +5,8 @@
         xmlns:v="clr-namespace:SystemTools.Desktop.Views"
         Title="System-tools Diagnostics"
         Width="1280" Height="800" MinWidth="960" MinHeight="640"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent">
 
     <Window.DataContext>
         <vm:MainViewModel />

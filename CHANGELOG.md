@@ -59,6 +59,20 @@ visual refresh with first-class dark mode.
   - `MainWindow` sidebar widened to 210 px for the new padding;
     header subtitle sits at the right edge; status bar padding
     bumped.
+  - Sidebar nav items now show **Segoe Fluent Icons** glyphs
+    (falling back to Segoe MDL2 Assets on older Windows 10 images):
+    Play / BIDashboard / DiffSideBySide / Bug / Puzzle / Settings.
+    Glyph color follows row state (muted at rest, text on hover,
+    accent on the selected row).
+  - **Mica backdrop and immersive dark title bar** on Windows 11
+    22H2+ via `DwmSetWindowAttribute`. Silently no-ops on older
+    Windows 10 and pre-22H2 builds — those get the classic title
+    bar they'd get today. New helper lives in
+    `Services/SystemBackdrop.cs`; `MainWindow` applies it in
+    `OnSourceInitialized`.
+  - Dark accent brightened from `#7E82F0` to `#9398F4` so the Run
+    button reads stronger against the dark panel; matching hover
+    and pressed shades shifted up with it.
 
 ### Known gaps
 

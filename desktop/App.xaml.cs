@@ -1,5 +1,5 @@
 using System.Windows;
-using Microsoft.Win32;
+using SystemTools.Desktop.Services;
 
 namespace SystemTools.Desktop;
 
@@ -8,24 +8,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (IsSystemInDarkMode())
+        if (SystemBackdrop.IsSystemInDarkMode())
             SwapTheme("Themes/Dark.xaml");
-    }
-
-    /// <summary>
-    /// Reads AppsUseLightTheme under Personalize. 0 = dark, 1 = light,
-    /// missing = light (early Windows 10 builds).
-    /// </summary>
-    private static bool IsSystemInDarkMode()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            var v = key?.GetValue("AppsUseLightTheme");
-            return v is int i && i == 0;
-        }
-        catch { return false; }
     }
 
     /// <summary>
