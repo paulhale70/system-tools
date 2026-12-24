@@ -1057,13 +1057,21 @@ function Invoke-DumpAnalysis {
              elseif ($r.Module -and $r.Module -notmatch "^($core)$") { $r.Module }
     $company = $null
     if ($where -and $where -match '\.(sys|dll|exe)$') {
-        $file = @(
-            (Join-Path $env:windir "System32\drivers\$where")
-            (Join-Path $env:windir "System32\$where")
-        ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $file) {
-            $file = Get-ChildItem (Join-Path $env:windir 'System32\DriverStore\FileRepository') -Recurse -Filter $where -File -ErrorAction SilentlyContinue |
-                Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+        if (-not $script:ModuleLookupCache) { $script:ModuleLookupCache = @{} }
+        $file = $script:ModuleLookupCache[$where]
+        if ($null -eq $file) {
+            $file = @(
+                (Join-Path $env:windir "System32\drivers\$where")
+                (Join-Path $env:windir "System32\$where")
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            # DriverStore recursion is slow (hundreds of thousands of files
+            # on a loaded laptop); only fall back for .sys drivers that
+            # really can live there, and cache both hits and misses.
+            if (-not $file -and $where -like '*.sys') {
+                $file = Get-ChildItem (Join-Path $env:windir 'System32\DriverStore\FileRepository') -Recurse -Filter $where -File -ErrorAction SilentlyContinue |
+                    Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+            }
+            $script:ModuleLookupCache[$where] = if ($file) { $file } else { '' }
         }
         if ($file) {
             $vi = (Get-Item $file).VersionInfo
@@ -1087,8 +1095,13 @@ function Invoke-DumpAnalysis {
             $code = if ($r.ExceptionCode) { " (0x$($r.ExceptionCode))" } else { '' }
             $exType = if ($r.ExceptionText) { " ($($r.ExceptionText))" } else { '' }
             $r.Headline = "$proc crashed: $what$exType$code$inWhere."
-            $advice = if ($hint) { (($hint -split ':', 2)[1]).Trim() } else { 'See the debugger output for details.' }
-            $r.Hint = $advice.Substring(0, 1).ToUpper() + $advice.Substring(1) + $pointAt
+            $parts = if ($hint) { $hint -split ':', 2 } else { @() }
+            $advice = if ($parts.Count -ge 2) { $parts[1].Trim() } else { 'See the debugger output for details.' }
+            $r.Hint = if ($advice) {
+                $advice.Substring(0, 1).ToUpper() + $advice.Substring(1) + $pointAt
+            } else {
+                $pointAt.Trim()
+            }
             $r.Severity = 'WARN'
         }
         'Recovered hang' {
