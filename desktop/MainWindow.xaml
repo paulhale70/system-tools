@@ -49,23 +49,24 @@
             <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
                 <StackPanel Margin="0,8,0,0">
+                    <!-- Tag = Segoe Fluent Icons glyph codepoint -->
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Run" Checked="OnNavRun"
+                                 Tag="&#xE768;" Content="Run" Checked="OnNavRun"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Run}" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Dashboard" Checked="OnNavDashboard"
+                                 Tag="&#xE9D9;" Content="Dashboard" Checked="OnNavDashboard"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Dashboard}" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Diff" Checked="OnNavDiff"
+                                 Tag="&#xF57E;" Content="Diff" Checked="OnNavDiff"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Diff}" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Crash dumps" Checked="OnNavDumps"
+                                 Tag="&#xEBE8;" Content="Crash dumps" Checked="OnNavDumps"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Dumps}" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Plugins" Checked="OnNavPlugins"
+                                 Tag="&#xEA86;" Content="Plugins" Checked="OnNavPlugins"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Plugins}" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
-                                 Content="Settings" Checked="OnNavSettings"
+                                 Tag="&#xE713;" Content="Settings" Checked="OnNavSettings"
                                  IsChecked="{Binding SelectedTab, Mode=OneWay, Converter={StaticResource EnumEquals}, ConverterParameter=Settings}" />
                 </StackPanel>
             </Border>

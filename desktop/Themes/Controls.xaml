@@ -244,10 +244,18 @@
                                    Fill="{DynamicResource AccentBrush}"
                                    RadiusX="2" RadiusY="2"
                                    Visibility="Collapsed" />
-                        <ContentPresenter x:Name="Content"
-                                          Margin="18,0,12,0"
-                                          HorizontalAlignment="Left"
-                                          VerticalAlignment="Center" />
+                        <!-- Glyph column (Tag = Segoe Fluent Icons codepoint) + label. -->
+                        <StackPanel Orientation="Horizontal" Margin="16,0,12,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="Glyph"
+                                       Text="{TemplateBinding Tag}"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="16" Width="22"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MutedBrush}" />
+                            <ContentPresenter x:Name="Content"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -256,7 +264,11 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd"        Property="Background" Value="{DynamicResource NavSelectedBg}" />
                             <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Glyph"     Property="Foreground" Value="{DynamicResource AccentBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
