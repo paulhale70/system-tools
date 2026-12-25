@@ -40,6 +40,52 @@
                 </StackPanel>
             </Border>
 
+            <!-- Crash dump sources & symbols -->
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="6" Background="{DynamicResource PanelBrush}"
+                    Padding="20" Margin="0,0,0,16" DataContext="{Binding Settings}">
+                <StackPanel>
+                    <TextBlock Text="Crash dumps" FontWeight="SemiBold" />
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                               Margin="0,4,0,12">
+                        Folders the Crash dumps tab walks in addition to the standard Windows
+                        locations, and extra symbol folders passed to the debugger.
+                    </TextBlock>
+
+                    <TextBlock Text="Extra scan folders" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock Text="Dumps emailed into Downloads, an app's own CrashDumps folder off the usual paths, etc."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                               TextWrapping="Wrap" Margin="0,2,0,6" />
+                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4"
+                            Background="{DynamicResource SurfaceBrush}" MinHeight="90" Margin="0,0,0,6">
+                        <ListBox x:Name="ScanPathsList" ItemsSource="{Binding ExtraDumpScanPaths}"
+                                 BorderThickness="0" Background="Transparent"
+                                 HorizontalContentAlignment="Stretch" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Button Content="Add folder..." Click="OnAddScanPathClick" Padding="12,6" Margin="0,0,8,0" />
+                        <Button Content="Remove" Click="OnRemoveScanPathClick" Padding="12,6" />
+                    </StackPanel>
+
+                    <TextBlock Text="Extra symbol folders" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock Text="PDB files for a vendor driver or your own app; added after the Microsoft public symbol server."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                               TextWrapping="Wrap" Margin="0,2,0,6" />
+                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4"
+                            Background="{DynamicResource SurfaceBrush}" MinHeight="90" Margin="0,0,0,6">
+                        <ListBox x:Name="SymbolPathsList" ItemsSource="{Binding ExtraSymbolPaths}"
+                                 BorderThickness="0" Background="Transparent"
+                                 HorizontalContentAlignment="Stretch" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Add folder..." Click="OnAddSymbolPathClick" Padding="12,6" Margin="0,0,8,0" />
+                        <Button Content="Remove" Click="OnRemoveSymbolPathClick" Padding="12,6" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Updates -->
             <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                     CornerRadius="6" Background="{DynamicResource PanelBrush}"

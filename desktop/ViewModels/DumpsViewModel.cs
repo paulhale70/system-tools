@@ -11,6 +11,7 @@ namespace SystemTools.Desktop.ViewModels;
 public sealed class DumpsViewModel : ViewModelBase
 {
     private readonly DumpService? _service;
+    private readonly AppSettings _settings;
     private readonly Action<string> _setStatus;
     private CancellationTokenSource? _cts;
     private DumpFileInfo? _selected;
@@ -19,10 +20,12 @@ public sealed class DumpsViewModel : ViewModelBase
     private string? _note;
     private bool _elevated;
     private Uri? _reportUri;
+    private string? _oneShotScanPath;
     private string _message = "Pick a dump and click Analyze, or browse for a .dmp file.";
 
-    public DumpsViewModel(string? systemDiagnosticsScriptPath, Action<string> setStatus)
+    public DumpsViewModel(string? systemDiagnosticsScriptPath, AppSettings settings, Action<string> setStatus)
     {
+        _settings = settings;
         _setStatus = setStatus;
         if (systemDiagnosticsScriptPath is not null)
         {
@@ -76,11 +79,14 @@ public sealed class DumpsViewModel : ViewModelBase
     {
         if (_service is null || IsBusy) return;
         IsBusy = true;
-        _setStatus("Looking for crash dumps...");
+        var extra = BuildScanPaths();
+        _setStatus(_oneShotScanPath is null
+            ? "Looking for crash dumps..."
+            : $"Scanning {_oneShotScanPath}...");
         try
         {
             var previousPath = _selected?.Path;
-            var list = await _service.ListAsync();
+            var list = await _service.ListAsync(extraScanPaths: extra);
             Dumps.Clear();
             foreach (var d in list.Dumps) Dumps.Add(d);
             IsElevated = list.Elevated;
@@ -90,6 +96,24 @@ public sealed class DumpsViewModel : ViewModelBase
         }
         catch (Exception ex) { _setStatus("Couldn't list dumps: " + ex.Message); }
         finally { IsBusy = false; }
+    }
+
+    /// <summary>One-shot deep scan of a folder the user picked. Persists for this
+    /// session only; cleared on the next Refresh.</summary>
+    public async Task ScanFolderAsync(string folder)
+    {
+        if (_service is null || IsBusy) return;
+        _oneShotScanPath = folder;
+        _loaded = true;
+        try { await RefreshAsync(); }
+        finally { _oneShotScanPath = null; }
+    }
+
+    private IEnumerable<string> BuildScanPaths()
+    {
+        var paths = new List<string>(_settings.ExtraDumpScanPaths);
+        if (_oneShotScanPath is not null) paths.Add(_oneShotScanPath);
+        return paths;
     }
 
     public Task AnalyzeSelectedAsync() =>
@@ -106,7 +130,9 @@ public sealed class DumpsViewModel : ViewModelBase
         try
         {
             var result = await _service.AnalyzeAsync(path,
-                line => Application.Current.Dispatcher.BeginInvoke(() => _setStatus(line)), _cts.Token);
+                line => Application.Current.Dispatcher.BeginInvoke(() => _setStatus(line)),
+                extraSymbolPaths: _settings.ExtraSymbolPaths,
+                cancel: _cts.Token);
             if (result.Error is not null)
             {
                 Message = result.Error;

@@ -240,6 +240,31 @@ Click it, accept the UAC prompt, and the app relaunches elevated
 If the app isn't finding a Windows debugger, see the Troubleshooting
 section below.
 
+### Scan a folder on top of the standard locations
+
+Click **Scan folder...** on the Crash dumps toolbar to walk any folder
+recursively for `*.dmp` / `*.mdmp` / `*.hdmp` and show the results
+alongside the standard sources. One-shot for the session; add
+persistent scan folders in **Settings → Crash dumps → Extra scan
+folders** and every refresh checks them.
+
+Useful for:
+
+- Dumps emailed into `Downloads` that never made it to a system folder.
+- An app that writes to its own `CrashDumps` folder off the usual
+  `%LOCALAPPDATA%\CrashDumps` path.
+- A shared folder where someone collects dumps from other machines.
+
+### Use your own symbol files
+
+Symbols let the debugger name functions and modules by their real
+names instead of "offset-into-nothing." Microsoft's public symbol
+server covers Windows itself; add folders of `.pdb` files for a
+vendor driver you're debugging or your own app via **Settings →
+Crash dumps → Extra symbol folders**. Every **Analyze** from then on
+passes those folders through to the debugger after the Microsoft
+server.
+
 ### Standalone command-line use: `analyze-dump.ps1`
 
 The same analysis, from PowerShell. Ships in `diagnostics\` and in
@@ -257,6 +282,12 @@ The same analysis, from PowerShell. Ships in `diagnostics\` and in
 
 # Analyze without opening the HTML page afterwards (scripting)
 .\analyze-dump.ps1 <path> -NoOpen
+
+# Scan one or more extra folders for dumps too (recursive)
+.\analyze-dump.ps1 -List -ScanPath C:\Users\me\Downloads,D:\Dumps
+
+# Resolve symbols against local PDB folders (added after the MS server)
+.\analyze-dump.ps1 <path> -ExtraSymbolPath C:\Symbols\MyApp,C:\Symbols\VendorDriver
 ```
 
 Writes a `DumpAnalysis-<timestamp>` folder next to your reports with
@@ -288,6 +319,18 @@ should take.
 ---
 
 ## Settings tab
+
+### Crash dumps
+
+- **Extra scan folders** — persistent folders that the Crash dumps
+  tab walks (recursively) on every refresh. Same `*.dmp` / `*.mdmp`
+  / `*.hdmp` match as everywhere else.
+- **Extra symbol folders** — folders of `.pdb` files added after
+  the Microsoft public symbol server when the debugger runs. Point
+  one at your project's build output to see function names from
+  your own app in the stack traces.
+
+Both lists persist to `%LOCALAPPDATA%\SystemTools\settings.json`.
 
 ### Weekly scheduled run
 
@@ -392,6 +435,7 @@ file an issue with a screenshot.
 
 | Path | What |
 | --- | --- |
+| `%LOCALAPPDATA%\SystemTools\settings.json` | App preferences (extra dump-scan folders, extra symbol folders). |
 | `%LOCALAPPDATA%\SystemTools\diagnostics\` | Scripts unpacked from the exe (replaced on upgrade; your plugins folder is seeded once). |
 | `%LOCALAPPDATA%\SystemTools\WebView2\` | WebView2 user data (cookies for the Dashboard's local libraries, cache). |
 | `%LOCALAPPDATA%\SystemTools\windbg\` | Copied Store WinDbg (if used). |

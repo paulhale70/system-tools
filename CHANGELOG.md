@@ -6,7 +6,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-22
+## [1.6.0] - 2026-12-24
 
 Analyze any crash dump and get a plain-English explanation: blue
 screens, recovered hangs, app crashes, or a `.dmp` someone sent you.
@@ -43,6 +43,14 @@ visual refresh with first-class dark mode.
 - Harden `Invoke-DumpAnalysis` against an `$script:EXCEPTION_HINTS`
   entry without a `:` separator: the trailing `Substring(0, 1)` call
   no longer throws on an empty advice string.
+- `analyze-dump.ps1` gains `-ScanPath <path[]>` for extra folders to
+  walk for dumps (recursive, same `-Days` cutoff) and
+  `-ExtraSymbolPath <path[]>` for PDB folders added after the
+  Microsoft public symbol server. Both pass straight through to
+  `Get-CrashDumpFiles` / `Invoke-DumpAnalysis`.
+- `system-diagnostics.ps1` top-level gains `-ExtraSymbolPath`,
+  plumbed through `Invoke-SystemDiagnostics` into the dump section
+  so the collector's own analyses can also see your extra symbols.
 
 ### desktop/
 
@@ -107,6 +115,20 @@ visual refresh with first-class dark mode.
     `dotnet exec SystemTools.Desktop.dll` (the Smart App Control
     workaround). `DumpsViewModel.RestartAsAdmin` now detects the
     `dotnet.exe` host and re-launches with `exec <assembly>.dll`.
+- **New Crash dumps toolbar button, "Scan folder..."**: pick any
+  folder and the tab walks it recursively for `*.dmp` / `*.mdmp` /
+  `*.hdmp`, in addition to the standard Windows locations. One-shot
+  for the session; for persistent sources use Settings.
+- **New Settings section, "Crash dumps":** two folder-list editors
+  with Add folder.../Remove buttons.
+  - **Extra scan folders** — followed on every Crash dumps refresh.
+  - **Extra symbol folders** — passed to the debugger on every
+    Analyze, so PDBs for your own apps or a vendor driver are
+    resolved alongside the Microsoft public symbols.
+- Settings now persist to `%LOCALAPPDATA%\SystemTools\settings.json`
+  (new `AppSettings` service). Only the two new lists live there so
+  far; the schedule and update settings still read from their
+  current sources.
 
 ### Known gaps
 

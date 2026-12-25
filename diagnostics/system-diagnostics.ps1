@@ -91,6 +91,7 @@ param(
     [int]$PerfSampleSeconds    = 5,
     [switch]$AnalyzeKernelDump,
     [string]$DumpSymbolCache   = (Join-Path $env:TEMP 'SymbolCache'),
+    [string[]]$ExtraSymbolPath,
     [switch]$Sanitize,
     [string]$ReportDir,
     [switch]$NoFinalize
@@ -774,8 +775,17 @@ function Finalize-Report {
 
 function Get-CrashDumpFiles {
     <# Crash dumps on this PC, newest first. Kind is a guess from the folder;
-       Invoke-DumpAnalysis confirms it from the dump itself. #>
-    param([int]$Days = 30, [switch]$IncludeKernelDump)
+       Invoke-DumpAnalysis confirms it from the dump itself.
+
+       ExtraPath adds one or more folders to the scan (recursive, every
+       *.dmp / *.mdmp / *.hdmp under them, same $Days cutoff). Use it for
+       dumps someone emailed you into Downloads, or an app's own
+       CrashDumps folder off the usual paths. #>
+    param(
+        [int]$Days = 30,
+        [switch]$IncludeKernelDump,
+        [string[]]$ExtraPath
+    )
     $since = (Get-Date).AddDays(-$Days)
     $sources = @(
         @{ Kind = 'Blue screen';    Dir = 'C:\Windows\Minidump';                                   Filter = '*.dmp';  Recurse = $false }
@@ -784,11 +794,18 @@ function Get-CrashDumpFiles {
         @{ Kind = 'App crash';      Dir = (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER');   Filter = '*.*dmp'; Recurse = $true  }
         @{ Kind = 'App crash';      Dir = (Join-Path $env:ProgramData  'Microsoft\Windows\WER');   Filter = '*.*dmp'; Recurse = $true  }
     )
+    foreach ($p in @($ExtraPath | Where-Object { $_ })) {
+        $sources += @{ Kind = 'Other'; Dir = $p; Filter = '*.*dmp'; Recurse = $true }
+    }
     $seen = @{}
     $found = foreach ($s in $sources) {
         if (-not (Test-Path $s.Dir)) { continue }
         Get-ChildItem -Path $s.Dir -Filter $s.Filter -File -Recurse:$s.Recurse -ErrorAction SilentlyContinue |
-            Where-Object { $_.LastWriteTime -ge $since -and -not $seen.ContainsKey($_.FullName) } |
+            Where-Object {
+                $_.LastWriteTime -ge $since -and
+                -not $seen.ContainsKey($_.FullName) -and
+                $_.Extension -match '^\.(dmp|mdmp|hdmp)$'
+            } |
             ForEach-Object {
                 $seen[$_.FullName] = $true
                 # WER keeps kernel reports (Kernel_141_...) next to app ones.
@@ -951,6 +968,7 @@ function Invoke-DumpAnalysis {
         [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string]$Cdb,
         [string]$SymbolCache = (Join-Path $env:TEMP 'SymbolCache'),
+        [string[]]$ExtraSymbolPath,
         [string]$Kind,
         [int]$StackFrames = 12
     )
@@ -973,7 +991,14 @@ function Invoke-DumpAnalysis {
     }
 
     if (-not (Test-Path $SymbolCache)) { $null = New-Item -ItemType Directory -Path $SymbolCache -Force }
+    # srv*<cache>*<server> is the Microsoft public symbol path; extra local
+    # folders (PDBs for the user's own apps or a vendor driver) go after it,
+    # semicolon-separated. cdb reads them left-to-right and the srv entry
+    # downloads what's missing into the same cache.
     $symPath = "srv*$SymbolCache*https://msdl.microsoft.com/download/symbols"
+    foreach ($p in @($ExtraSymbolPath | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
+        $symPath += ';' + (Resolve-Path -LiteralPath $p).Path
+    }
     # The symbol path goes in -y, not in a .sympath command: .sympath
     # takes the rest of the line as the path, so every command after it
     # was read as one more symbol folder and !analyze never ran. Then:
@@ -1141,7 +1166,8 @@ function Invoke-SystemDiagnostics {
         [int]$CaptureNetSeconds = 0,
         [int]$PerfSampleSeconds = 5,
         [switch]$AnalyzeKernelDump,
-        [string]$DumpSymbolCache = (Join-Path $env:TEMP 'SymbolCache')
+        [string]$DumpSymbolCache = (Join-Path $env:TEMP 'SymbolCache'),
+        [string[]]$ExtraSymbolPath
     )
     $script:reportDir = $ReportDir
     $since = (Get-Date).AddDays(-$EventLogDays)
@@ -1494,7 +1520,7 @@ function Invoke-SystemDiagnostics {
         $analyzed = 0
         foreach ($d in $dumpsToAnalyze) {
             Write-Host "  Analyzing $($d.Kind.ToLower()) dump $($d.Name)..."
-            $r = Invoke-DumpAnalysis -Path $d.Path -Cdb $cdb -SymbolCache $DumpSymbolCache -Kind $d.Kind
+            $r = Invoke-DumpAnalysis -Path $d.Path -Cdb $cdb -SymbolCache $DumpSymbolCache -ExtraSymbolPath $ExtraSymbolPath -Kind $d.Kind
             $null = $out.AppendLine('=' * 78)
             $null = $out.AppendLine("Dump     : $($r.Path)")
             $null = $out.AppendLine("Kind     : $($r.Kind)")
@@ -1968,7 +1994,8 @@ if ($MyInvocation.InvocationName -ne '.') {
     Invoke-SystemDiagnostics -ReportDir $ReportDir -EventLogDays $EventLogDays `
         -Endpoints $Endpoints -WerKeywords $WerKeywords -IncludeMiniDumps:$IncludeMiniDumps `
         -CaptureNetSeconds $CaptureNetSeconds -PerfSampleSeconds $PerfSampleSeconds `
-        -AnalyzeKernelDump:$AnalyzeKernelDump -DumpSymbolCache $DumpSymbolCache
+        -AnalyzeKernelDump:$AnalyzeKernelDump -DumpSymbolCache $DumpSymbolCache `
+        -ExtraSymbolPath $ExtraSymbolPath
     if (-not $NoFinalize) {
         Finalize-Report -ReportDir $ReportDir -Project $ProjectName -Sanitize:$Sanitize
     }
