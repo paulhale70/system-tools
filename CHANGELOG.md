@@ -6,6 +6,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### app/
+
+- **New: interactive desktop app**, built like the Family History app: one
+  page installed from the Claude desktop app. Live progress while a
+  diagnostic runs, live system use, findings tracked across runs with a fix
+  and an action for each, in-app reports and files, compare, crash dumps,
+  plugins and the weekly run. Shares its engine, history and settings with
+  the `.exe`.
+
 ## [1.6.0] - 2026-12-24
 
 Analyze any crash dump and get a plain-English explanation: blue
