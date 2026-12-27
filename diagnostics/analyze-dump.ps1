@@ -175,6 +175,7 @@ foreach ($r in $results) {
     $null = $text.AppendLine("Summary  : $($r.Headline)")
     if ($r.Hint)          { $null = $text.AppendLine("Advice   : $($r.Hint)") }
     if ($r.ModuleInfo)    { $null = $text.AppendLine("Module   : $($r.ModuleInfo)") }
+    if ($r.ModulePath)    { $null = $text.AppendLine("Loaded   : $($r.ModulePath)") }
     if ($r.ExceptionText) { $null = $text.AppendLine("Exception: $($r.ExceptionText)") }
     if ($r.Stack)         { $null = $text.AppendLine('Stack    :'); $r.Stack | ForEach-Object { $null = $text.AppendLine("    $_") } }
     $null = $text.AppendLine('=' * 78)
@@ -197,6 +198,7 @@ $cards = foreach ($r in $results) {
         'Exception' = $(if ($r.ExceptionCode) { "0x$($r.ExceptionCode)" + $(if ($r.ExceptionText) { " - $($r.ExceptionText)" }) } elseif ($r.ExceptionText) { $r.ExceptionText })
         'Module'    = (@($r.Image, $r.Module) | Where-Object { $_ } | Select-Object -Unique) -join ' / '
         'Made by'   = $r.ModuleInfo
+        'Loaded from' = $r.ModulePath
         'Function'  = $r.Symbol
         'Bucket'    = $r.Bucket
     }

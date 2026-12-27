@@ -6,6 +6,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### diagnostics/
+
+- Dump analysis now names the maker of crashed programs and DLLs
+  wherever they are installed, not only files in System32 and `.sys`
+  drivers. It reads the module's full path from the dump, shows it in
+  the report as "Loaded from", and uses it for the advice. If the file
+  is no longer on this PC, the advice names the driver package or
+  install path instead of "whatever installed it".
+- Microsoft apps outside the Windows folder (Office, for example) are
+  no longer described as part of Windows.
+
 ## [1.6.0] - 2026-12-24
 
 Analyze any crash dump and get a plain-English explanation: blue

@@ -977,7 +977,7 @@ function Invoke-DumpAnalysis {
         Kind = $Kind; Severity = 'WARN'; Headline = $null; Hint = $null
         BugCheck = $null; BugCheckName = $null; ExceptionCode = $null; ExceptionText = $null
         Process = $null; Module = $null; Image = $null; Symbol = $null; Bucket = $null
-        ModuleInfo = $null; Stack = @(); Error = $null; Output = ''
+        ModuleInfo = $null; ModulePath = $null; Stack = @(); Error = $null; Output = ''
     }
     try {
         $file = Get-Item -LiteralPath $Path -ErrorAction Stop
@@ -1003,8 +1003,8 @@ function Invoke-DumpAnalysis {
     # takes the rest of the line as the path, so every command after it
     # was read as one more symbol folder and !analyze never ran. Then:
     # force symbol reload, verbose analysis, module list (with
-    # timestamps), and a 20-frame stack trace.
-    $cmds = '.reload -f;!analyze -v;lmt;kn 20;q'
+    # timestamps, then with full paths), and a 20-frame stack trace.
+    $cmds = '.reload -f;!analyze -v;lmt;lmf;kn 20;q'
     try {
         $out = & $Cdb -z $r.Path -y $symPath -c $cmds -lines -logo NUL 2>&1 | Out-String
     } catch {
@@ -1081,14 +1081,29 @@ function Invoke-DumpAnalysis {
     $where = if ($r.Image -and $r.Image -notmatch "^($core)$") { $r.Image }
              elseif ($r.Module -and $r.Module -notmatch "^($core)$") { $r.Module }
     $company = $null
-    if ($where -and $where -match '\.(sys|dll|exe)$') {
+    if ($where) {
+        # The dump records the full path each module was loaded from ("lmf":
+        # start, end, name, path), which finds programs and DLLs anywhere on
+        # the PC. Only local drive paths count: a dump can come from someone
+        # else, and probing a \\server\share path would contact that server.
+        foreach ($m in [regex]::Matches($out, '(?m)^[0-9a-fA-F`]{8,17}\s+[0-9a-fA-F`]{8,17}\s+(\S+)\s+(?:\\\?\?\\)?([A-Za-z]:\\.+?|\\SystemRoot\\.+?)\s*$')) {
+            $loaded = $m.Groups[2].Value -replace '^\\SystemRoot\\', 'C:\Windows\'
+            if ($where -eq ($loaded -split '\\')[-1] -or $where -eq $m.Groups[1].Value) {
+                $r.ModulePath = $loaded
+                break
+            }
+        }
+    }
+    if ($where -and ($r.ModulePath -or $where -match '\.(sys|dll|exe)$')) {
         if (-not $script:ModuleLookupCache) { $script:ModuleLookupCache = @{} }
-        $file = $script:ModuleLookupCache[$where]
+        $key = if ($r.ModulePath) { $r.ModulePath } else { $where }
+        $file = $script:ModuleLookupCache[$key]
         if ($null -eq $file) {
             $file = @(
+                $r.ModulePath
                 (Join-Path $env:windir "System32\drivers\$where")
                 (Join-Path $env:windir "System32\$where")
-            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
             # DriverStore recursion is slow (hundreds of thousands of files
             # on a loaded laptop); only fall back for .sys drivers that
             # really can live there, and cache both hits and misses.
@@ -1096,20 +1111,24 @@ function Invoke-DumpAnalysis {
                 $file = Get-ChildItem (Join-Path $env:windir 'System32\DriverStore\FileRepository') -Recurse -Filter $where -File -ErrorAction SilentlyContinue |
                     Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
             }
-            $script:ModuleLookupCache[$where] = if ($file) { $file } else { '' }
+            $script:ModuleLookupCache[$key] = if ($file) { $file } else { '' }
         }
         if ($file) {
-            $vi = (Get-Item $file).VersionInfo
+            $vi = (Get-Item -LiteralPath $file).VersionInfo
             $company = $vi.CompanyName
             $r.ModuleInfo = (@($vi.FileDescription, $vi.CompanyName, $vi.FileVersion) | Where-Object { $_ }) -join ', '
         }
     }
+    # Microsoft also makes apps that Windows Update doesn't service.
+    $inWindows = -not $r.ModulePath -or $r.ModulePath -match '^[A-Za-z]:\\Windows\\'
 
     # Plain-English summary.
     $inWhere = if ($where) { " in $where" } else { '' }
     $pointAt = if (-not $where) { '' }
-        elseif ($company -like 'Microsoft*') { " $where is part of Windows, so install the latest Windows updates; if it keeps happening, report it through Feedback Hub." }
+        elseif ($company -like 'Microsoft*' -and $inWindows) { " $where is part of Windows, so install the latest Windows updates; if it keeps happening, report it through Feedback Hub." }
         elseif ($company) { " $where is made by $($company.Trim()): update or roll back its driver or app from that maker." }
+        elseif ($r.ModulePath -match '\\DriverStore\\FileRepository\\([^\\]+?\.inf)_') { " $where came with the driver package $($Matches[1]): update or roll back that driver." }
+        elseif ($r.ModulePath) { " $where is the most likely cause: update or roll back the program installed at $($r.ModulePath)." }
         else { " $where is the most likely cause: update or roll back whatever installed it." }
 
     switch -Wildcard ($r.Kind) {
@@ -1528,6 +1547,7 @@ function Invoke-SystemDiagnostics {
             $null = $out.AppendLine("Summary  : $($r.Headline)")
             if ($r.Hint)       { $null = $out.AppendLine("Advice   : $($r.Hint)") }
             if ($r.ModuleInfo) { $null = $out.AppendLine("Module   : $($r.ModuleInfo)") }
+            if ($r.ModulePath) { $null = $out.AppendLine("Loaded   : $($r.ModulePath)") }
             $null = $out.AppendLine('=' * 78)
             if ($r.Error) {
                 $null = $out.AppendLine("ERROR: $($r.Error)")
