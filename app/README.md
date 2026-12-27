@@ -14,6 +14,7 @@ from the Claude desktop app with **Install as app**. No build step, no .NET.
 | **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
 | **Compare** | New and cleared problems, plus driver, update, service and startup changes |
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
+| **Bug report** | Your description plus system details, findings, a crash explanation and chosen files, with personal details hidden. Copy it, save a zip, or open a prefilled GitHub issue. Dump files are never included |
 | **Plugins** | Add, view, switch on or off, delete |
 | **Settings** | Weekly run, extra crash file and symbol folders |
 

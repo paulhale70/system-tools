@@ -14,7 +14,8 @@ versioning follows [Semantic Versioning](https://semver.org/).
   and an action for each, in-app reports and files, compare, crash dumps,
   plugins and the weekly run. Fixes tab (repair Windows files, network,
   clock, temporary files), Storage tab (what fills a drive) and Startup
-  tab (programs that start with Windows). Shares its engine, history and settings with
+  tab (programs that start with Windows). Bug report tab exports a zip or
+  a prefilled GitHub issue with personal details hidden. Shares its engine, history and settings with
   the `.exe`.
 
 ## [1.6.0] - 2026-12-24
