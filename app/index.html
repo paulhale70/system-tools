@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tools</title>
+<meta name="claude:search" content="A desktop app for checking the health of a Windows PC. It runs a full diagnostic with live progress, lists what needs attention with a fix for each, opens every report and collected file, compares two runs, explains crash dumps, and shows live processor, memory and disk use. Also called System-tools Diagnostics. Tabs across the top, white with deep teal, light and dark.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--band:light-dark(#0b5d63,#0a3f44);--card:light-dark(#fff,#131d20);--soft:light-dark(#eef4f3,#1a272a);
+--line:light-dark(#d5dcdb,#2c3b3e);--ink:light-dark(#14161a,#e8eeed);--muted:light-dark(#586365,#9dacac);--accent:light-dark(#0b5d63,#6cc5c6);--on:light-dark(#fff,#08191b);
+--ok:light-dark(#2a7440,#7fcb90);--warn:light-dark(#8a5a00,#e6b655);--warn-soft:light-dark(#fbf0d6,#352b14);--fail:light-dark(#a92c25,#f2938a);--fail-soft:light-dark(#fbe6e3,#3b1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:32px}h2{font-size:21px;margin-bottom:12px}h3{font-size:15px;font-weight:600;margin:18px 0 6px}p{margin:0 0 10px}
+header{background:var(--band);color:#fff;padding:18px max(3vw,16px) 0;app-region:drag}
+header button,header input,header nav,.facts{app-region:no-drag}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.top p{margin:2px 0 0;font-size:13.5px;opacity:.85}
+.find{position:relative;width:min(360px,100%)}.find input{width:100%;background:#fff;color:#14161a;border-color:transparent}
+#hits{position:absolute;z-index:9;top:calc(100% + 4px);right:0;width:min(560px,92vw);max-height:65vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #0005;padding:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:14px}
+.facts button{background:none;border:0;border-radius:4px;color:#fff;padding:6px 12px 8px 0;text-align:left;min-height:0}
+.facts b{display:block;font:400 25px/1.2 "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums}.facts span{font-size:13px;opacity:.88}
+nav{display:flex;flex-wrap:wrap;margin-top:8px}
+nav button{border:0;border-radius:6px 6px 0 0;background:none;color:#fff;font-weight:500;padding:8px 15px}
+nav button:hover{background:#ffffff22}nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:22px max(3vw,16px) 40px}
+button,input,select{font:inherit;font-size:14.5px;min-height:44px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}header :focus-visible{outline-color:#fff}
+.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.sm{min-height:34px;padding:4px 10px;font-size:13.5px}
+input[type=checkbox]{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none}
+label.c{display:flex;gap:9px;align-items:flex-start;padding:7px 0;cursor:pointer}label.c input{margin-top:3px}label.c small{display:block;color:var(--muted);font-size:13px}
+.num{width:84px}
+section{border-top:2px solid var(--ink);padding:14px 0 26px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.pane{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:28px;align-items:start}
+.pane>:first-child{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar input[type=search]{flex:1 1 200px}
+.note{color:var(--muted);font-size:13.5px}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 8px}
+.row:hover,.row[aria-current=true]{background:var(--soft)}.row small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.f{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.f>div p{margin:3px 0 0;color:var(--muted);font-size:14px}.f .bar{margin:8px 0 0}
+.t{font-size:13px;font-weight:600;border-radius:5px;padding:1px 0;text-align:center;height:23px;background:var(--soft);color:var(--ok)}
+.t.WARN{background:var(--warn-soft);color:var(--warn)}.t.FAIL{background:var(--fail-soft);color:var(--fail)}.t.INFO{color:var(--muted)}
+.n{font-size:13px;color:var(--accent);font-weight:600;white-space:nowrap}
+pre{margin:0;background:light-dark(#10191b,#080d0e);color:#d5e4e2;border-radius:7px;padding:12px;font:13px/1.5 Consolas,ui-monospace,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#out{height:210px}.view pre{max-height:70vh}pre .a{color:#8fdc9f}pre .d{color:#f5a199}pre .h{color:#fff;font-weight:600}pre .m{color:#f0c871}
+.prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.m{margin:0 0 12px}.m div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px}.m .prog{margin:4px 0 0}.m .prog.hot i{background:var(--fail)}
+.scroll{overflow:auto;max-height:70vh}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--bg);color:var(--muted);font-weight:600}#live td:first-child{overflow-wrap:anywhere}td.r,th.r{white-space:nowrap;padding-left:10px;text-align:right;font-variant-numeric:tabular-nums}
+#about td{overflow-wrap:anywhere}.scroll td{max-width:420px;overflow-wrap:anywhere}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;margin-bottom:6px}
+.chart button{flex:1 1 0;max-width:44px;height:100%;min-height:0;padding:0;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0}
+.chart button:hover{background:var(--soft)}.chart i{display:block;background:var(--warn)}.chart i.x{background:var(--fail)}
+.key i{display:inline-block;width:11px;height:11px;background:var(--warn);margin:0 5px 0 12px}.key i.x{background:var(--fail);margin-left:0}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tools button{text-align:left}
+iframe{width:100%;height:76vh;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#0008}
+#msg{position:fixed;bottom:16px;left:50%;translate:-50%;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;max-width:92vw;z-index:20;overflow-wrap:anywhere}
+#gate{max-width:600px;margin:14vh auto;padding:0 20px}#gate h1{font-size:44px;margin-bottom:14px}
+@media(max-width:860px){.cols,.pane{grid-template-columns:minmax(0,1fr)}.pane>:first-child{position:static;max-height:45vh}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>System Tools</h1>
+  <p id="gmsg">Loading…</p>
+  <p><button class="go" id="gbtn" hidden></button> <button id="gman" hidden>Permission settings</button></p>
+</div>
+<div id="app" hidden>
+<header>
+  <div class="top">
+    <div><h1>System Tools</h1><p id="where">Reading this PC…</p></div>
+    <div class="find"><input type="search" id="q" placeholder="Find a finding, run or tool (Ctrl+K)" aria-label="Find anything" autocomplete="off"><div id="hits" hidden></div></div>
+  </div>
+  <div class="facts" id="facts"></div>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+<main>
+<div data-view="home">
+ <div class="cols">
+  <div>
+   <section><h2>Run diagnostics</h2>
+    <div class="bar"><button class="go" id="run">Run diagnostics now</button><button id="stop" hidden>Stop</button><span class="note" id="runst" role="status"></span></div>
+    <div class="prog" id="rprog" hidden><i></i></div>
+    <details id="opts"><summary>Options</summary>
+     <label class="c"><input type="checkbox" id="oadmin"><span>Run as administrator<small>Adds the Windows image check and protected crash files. Windows asks you to allow it.</small></span></label>
+     <label class="c"><input type="checkbox" id="osan"><span>Hide personal details<small>Removes your name, PC name and private addresses from the report, for sharing.</small></span></label>
+     <label class="c"><input type="checkbox" id="omini"><span>Include blue-screen files<small>Copies the minidumps into the report. Makes it larger.</small></span></label>
+     <label class="c"><input type="checkbox" id="okern"><span>Analyze the full memory dump<small>Slow: several minutes on a large file.</small></span></label>
+     <div class="bar"><label>Performance sample <input class="num" type="number" id="operf" min="0" max="300" value="5"> seconds</label><label>Network capture <input class="num" type="number" id="onet" min="0" max="600" value="0"> seconds</label></div>
+     <p class="note">Network capture needs Run as administrator.</p>
+    </details>
+    <pre id="out" hidden tabindex="0" aria-label="Output"></pre>
+   </section>
+   <section><h2 id="atth">Needs attention</h2><div id="att"><p class="note">Reading the last run…</p></div></section>
+  </div>
+  <div>
+   <section><h2>Right now</h2><div id="live"><p class="note">Starting the live reading…</p></div></section>
+   <section><h2>Windows tools</h2><div class="tools" id="tools"></div></section>
+  </div>
+ </div>
+</div>
+<div data-view="reports" hidden><div class="pane"><div id="rlist"></div><div class="view" id="rview"></div></div></div>
+<div data-view="findings" hidden>
+  <section><h2 id="trendh">Warnings and failures by run</h2><div id="trend"></div></section>
+  <section><h2>Every finding</h2>
+   <div class="bar"><input type="search" id="fq" placeholder="Filter findings" aria-label="Filter findings"><select id="fl" aria-label="Level"><option value="bad">Warnings and failures</option><option value="FAIL">Failures</option><option value="WARN">Warnings</option><option value="OK">OK</option><option value="">All</option></select><select id="fs" aria-label="When"><option value="">Now or before</option><option value="now">In the last run</option><option value="gone">No longer reported</option></select><span class="note" id="fc"></span></div>
+   <div id="flist"></div></section>
+</div>
+<div data-view="compare" hidden><section><h2>What changed between two runs</h2>
+  <div class="bar"><label>From <select id="ca"></select></label><label>to <select id="cb"></select></label><button class="go" id="cgo">Compare</button><span class="note" id="cst" role="status"></span></div><div class="view" id="cout"></div></section></div>
+<div data-view="dumps" hidden><div class="pane"><div>
+   <div class="bar"><button class="sm" id="dre">Look again</button><button class="sm" id="dbr">Choose a file…</button></div>
+   <label class="c"><input type="checkbox" id="dadmin"><span>As administrator<small>Needed for blue-screen files.</small></span></label>
+   <div id="dlist"></div></div><div class="view" id="dview"><p class="note">Pick a crash file to have it explained. The first one downloads symbols from Microsoft and can take a few minutes.</p></div></div></div>
+<div data-view="plugins" hidden><section><h2>Plugins</h2><p class="note">Extra PowerShell checks that run at the end of every diagnostic. Only add scripts you trust: they run with the same rights as the diagnostic.</p>
+  <div class="bar"><input type="file" id="pfile" accept=".ps1" aria-label="Add a plugin"><button id="pdir">Open the folder</button></div><div id="plist"></div><div class="view" id="pview"></div></section></div>
+<div data-view="settings" hidden><div class="cols"><div>
+  <section><h2>Weekly run</h2><p id="sst" class="note">Checking…</p>
+   <div class="bar"><select id="sday" aria-label="Day"></select><input type="time" id="stime" value="09:00" aria-label="Time"></div>
+   <label class="c"><input type="checkbox" id="ssan"><span>Hide personal details</span></label>
+   <div class="bar"><button class="go" id="sset">Save the weekly run</button><button id="srem">Turn it off</button></div></section>
+  <section><h2>Crash file folders</h2><p class="note">Extra places to look for crash files, and folders with symbol files (PDB). One folder per line.</p>
+   <p><label>Crash files<br><textarea id="xscan" rows="3"></textarea></label></p><p><label>Symbols<br><textarea id="xsym" rows="3"></textarea></label></p><button id="xsave">Save folders</button></section>
+ </div><div><section><h2>This app</h2><div id="about"></div><div class="bar"><button id="sman">Permission settings</button></div></section></div></div></div>
+</main>
+</div>
+<dialog id="ask"><h2 id="askt"></h2><p id="askp"></p><div class="bar"><button class="go" id="asky"></button><button id="askn">Cancel</button></div></dialog>
+<div id="msg" role="status" hidden></div>
+<style>textarea{width:100%;font:13.5px/1.5 Consolas,monospace;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--card);color:var(--ink)}summary{cursor:pointer;padding:8px 0;font-weight:500}</style>
+<script>
+{
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const pad = n => String(n).padStart(2, "0");
+const day = t => { const d = new Date(t); return isNaN(d) ? String(t) : d.toLocaleString(undefined, {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
+const size = b => b >= 1e9 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1e6 ? (b / 1048576).toFixed(1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B";
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const strip = s => s.replace(/^\uFEFF/, "");
+const base = p => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+const pref = { get(k, d) { try { return JSON.parse(localStorage.getItem("st-" + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("st-" + k, JSON.stringify(v)); } catch {} } };
+let mt; const say = t => { const m = $("#msg"); m.textContent = t; m.hidden = false; clearTimeout(mt); mt = setTimeout(() => m.hidden = true, 5000); };
+const why = e => String(e && e.message || e);
+const ask = (t, p, y) => new Promise(ok => { const d = $("#ask"); $("#askt").textContent = t; $("#askp").textContent = p; $("#asky").textContent = y;
+  let yes = false; $("#asky").onclick = () => { yes = true; d.close(); }; $("#askn").onclick = () => d.close(); d.onclose = () => ok(yes); d.showModal(); });
+
+let D, P = {}, RUNS = [], RULES = [], VIEW = "home", JOB = null, VER = "", LIVE = null, HISTM = 0;
+
+/* ---------- PowerShell ----------
+   Every command is written to a small job file and run with -File, so no value ever passes through a shell's
+   quoting. Values go in as single-quoted literals; PowerShell also ends a string at the curly quotes. */
+const lit = s => "'" + String(s).replace(/['\u2018\u2019\u201A\u201B]/g, "$&$&") + "'";
+const arr = a => "@(" + a.map(lit).join(",") + ")";
+let jobN = 0;
+const jobPath = ext => `${P.app}/jobs/${Date.now()}-${++jobN}.${ext}`;
+function ps(body, {admin = false, strict = false, onLine = () => {}} = {}) {
+  let kid, stopped = false, tick;
+  const done = (async () => {
+    const file = jobPath("ps1"), log = jobPath("log");
+    const env = ["SYSTEMTOOLS_HISTORY_PATH", "SYSTEMTOOLS_REPORTS_DIR"].filter(k => P.env?.[k]).map(k => `$env:${k}=${lit(P.env[k])}`).join("\n");
+    // $env:CI stops the collector opening its report in the browser: this app shows it.
+    const text = `\uFEFF$ProgressPreference='SilentlyContinue'\n$utf8=New-Object Text.UTF8Encoding $false\ntry{[Console]::OutputEncoding=$utf8}catch{}\n$env:CI='1'\n${env}\n`
+      + (admin ? `function Emit($s){[IO.File]::AppendAllText(${lit(log)},"$s\`n",$utf8)}\n` : `function Emit($s){[Console]::Out.WriteLine("$s")}\n`)
+      // Only this app's own short queries run inside try. Around the scripts it would turn every error they recover
+      // from (a missing cmdlet, a failed method call) into the end of the run.
+      + "$code=0\n" + (strict ? `try{ & {\n${body}\n} *>&1 | ForEach-Object { Emit $_ } }catch{ Emit "$($_.Exception.Message)"; $code=1 }\n` : `& {\n${body}\n} *>&1 | ForEach-Object { Emit $_ }\n`)
+      + (admin ? 'Emit "##exit $code"\n' : "") + "exit $code\n";
+    await D.fs.mkdir(P.app + "/jobs", {recursive: true});
+    await D.fs.writeFile(file, text, "utf8");
+    const flags = ["-NoProfile", "-ExecutionPolicy", "Bypass"];
+    let args = [...flags, "-File", win(file)], buf = "", code = null, errs = "";
+    const feed = (s, end) => { buf += s; const ls = buf.split(/\r?\n/); buf = end ? "" : ls.pop();
+      for (const l of ls) { const m = l.match(/^##exit (\d+)/); if (m) code = +m[1]; else if (!end || l) onLine(l); } };
+    if (admin) args = [...flags, "-Command", `try{ Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList ${lit(`-NoProfile -ExecutionPolicy Bypass -File "${win(file)}"`)} -ErrorAction Stop }catch{ exit 223 }`];
+    let seen = 0;
+    const tail = async end => { const t = await D.fs.readFile(log, "utf8").catch(() => ""); if (t.length > seen) { feed(t.slice(seen)); seen = t.length; } if (end) feed("", true); };
+    try {
+      const rc = await new Promise((ok, no) => {
+        kid = D.childProcess.spawn("powershell.exe", args);
+        if (!admin) kid.stdout.on("data", s => feed(s));
+        kid.stderr.on("data", s => { errs += s; });
+        kid.on("error", no); kid.on("close", ok);
+        if (stopped) kid.kill();
+        if (admin) { const loop = async () => { await tail(); tick = setTimeout(loop, 600); }; loop(); }
+      });
+      clearTimeout(tick);
+      if (admin) { await tail(true); if (rc === 223) throw new Error("Windows didn't start it as administrator (the request was refused or closed)."); }
+      else { feed("", true); code = rc; }
+      if (stopped) throw new Error("Stopped.");
+      if (code !== 0 && errs.trim()) onLine(errs.trim());
+      return code ?? rc;
+    } finally { clearTimeout(tick); for (const f of [file, log]) D.fs.rm(f, {force: true}).catch(() => {}); }
+  })();
+  return {done, stop() { stopped = true; kid?.kill().catch(() => {}); }};
+}
+const psText = async (body, o) => { const l = []; const code = await ps(body, {strict: true, ...o, onLine: x => l.push(x)}).done; if (code) throw new Error(l.join(" ").trim() || "PowerShell stopped with code " + code); return l.join("\n"); };
+const psJson = async (body, o) => { const t = await psText(body, o), i = t.search(/[{[]/); return i < 0 ? null : JSON.parse(t.slice(i)); };
+const win = p => P.win ? p.replace(/\//g, "\\") : p;
+const readText = async p => { const b = await D.fs.readFile(p); return strip(new TextDecoder(b[0] === 0xFF && b[1] === 0xFE ? "utf-16le" : "utf-8").decode(b)); };
+
+/* ---------- start ---------- */
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#0b5d63"; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 13; g.lineJoin = g.lineCap = "round"; g.beginPath(); g.roundRect(48, 60, 160, 112, 12); g.stroke();
+  g.beginPath(); g.moveTo(96, 206); g.lineTo(160, 206); g.stroke();
+  g.strokeStyle = "#ffc658"; g.beginPath(); for (const [i, [x, y]] of [[70, 118], [100, 118], [116, 88], [138, 146], [154, 118], [186, 118]].entries()) i ? g.lineTo(x, y) : g.moveTo(x, y); g.stroke();
+  return c.toDataURL("image/png");
+}
+async function start() {
+  D = await (window.claude?.use?.("desktop") ?? Promise.resolve(null)).catch(() => null);
+  const m = $("#gmsg"), b = $("#gbtn");
+  if (!D?.fs) {
+    m.textContent = "Checks the health of this PC, explains what it finds and tells you what to do about it. It runs programs on your computer, so it works as an installed desktop app.";
+    const offer = s => { const open = s === "installed" && D.install.open;
+      if (s === "available" || open) { b.hidden = false; b.textContent = open ? "Open the app" : "Install as app"; b.onclick = () => D.install[open ? "open" : "request"]().then(offer, e => m.textContent = "Couldn't do that: " + why(e)); }
+      else if (s === "unavailable") m.textContent += " Open this page in the Claude desktop app on your Windows PC and choose Install as app."; };
+    return offer(await D?.install?.state().catch(() => "unavailable") ?? "unavailable");
+  }
+  D.app.dock.setIcon(drawIcon()).catch(() => {});
+  D.window.setOptions({width: 1280, height: 880, minWidth: 420, minHeight: 520}).catch(() => {});
+  P.win = await D.os.platform().catch(() => "") === "win32";
+  if (!P.win) { m.textContent = "This app checks Windows PCs. It can't run on this computer."; return; }
+  let on = false, t;
+  const go = () => { if (on) return; on = true; clearInterval(t); boot().catch(e => { $("#app").hidden = true; $("#gate").hidden = false; m.textContent = "Couldn't start: " + why(e); }); };
+  const poll = async () => { const s = await D.permissions.state("full-access").catch(() => "unavailable"); if (s === "granted") go(); return s; };
+  if (await poll() === "granted") return;
+  m.textContent = "This app runs PowerShell checks and reads the reports on this PC. Allow access to start. A new version of the app asks again.";
+  b.hidden = false; b.textContent = "Allow access to this PC"; $("#gman").hidden = false;
+  t = setInterval(poll, 4000); window.addEventListener("focus", poll);
+  const manage = () => D.permissions.manage().then(poll).catch(e => m.textContent = "Couldn't open the permission settings: " + why(e));
+  $("#gman").onclick = manage;
+  b.onclick = async () => { b.disabled = true;
+    const r = await D.permissions.request(["full-access"]).then(x => x["full-access"], () => "unavailable"); b.disabled = false;
+    if (r === "granted") return go();
+    if (r === "prompt") return manage();
+    m.textContent = r === "denied" ? "Access is off. Press Permission settings, switch on full access and close that window." : "Access isn't available yet. The app may still be loading its new version, or another organization is selected in Claude. It tries again every few seconds."; };
+}
+
+async function boot() {
+  $("#gate").hidden = true; $("#app").hidden = false;
+  P.home = (await D.os.homedir()).replace(/\\/g, "/");
+  P.app = P.home + "/AppData/Local/SystemTools"; P.diag = P.app + "/diagnostics"; P.hist = P.home + "/diagnostics-history.json"; P.root = P.home + "/Desktop";
+  bind(); show("home");
+  try {
+    const e = await psJson("@{pc=$env:COMPUTERNAME;local=$env:LOCALAPPDATA;desktop=[Environment]::GetFolderPath('Desktop');hist=$env:SYSTEMTOOLS_HISTORY_PATH;reports=$env:SYSTEMTOOLS_REPORTS_DIR;os=(Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue).Caption}|ConvertTo-Json -Compress");
+    P.pc = e.pc; P.os = e.os; P.env = {SYSTEMTOOLS_HISTORY_PATH: e.hist, SYSTEMTOOLS_REPORTS_DIR: e.reports};
+    if (e.local) { P.app = e.local.replace(/\\/g, "/") + "/SystemTools"; P.diag = P.app + "/diagnostics"; }
+    if (e.hist) P.hist = e.hist.replace(/\\/g, "/");
+    if (e.reports || e.desktop) P.root = (e.reports || e.desktop).replace(/\\/g, "/");
+    $("#where").textContent = [P.pc, P.os].filter(Boolean).join(", ");
+  } catch (e) { $("#where").textContent = "PowerShell didn't answer: " + why(e); }
+  for (const e of await D.fs.readdir(P.app + "/jobs").catch(() => [])) { const f = P.app + "/jobs/" + e.name, m = +e.name.split("-")[0]; if (m && Date.now() - m > 864e5) D.fs.rm(f, {force: true}).catch(() => {}); }   // left when the window closed mid-job
+  await install().catch(e => { say("The diagnostic scripts couldn't be set up: " + why(e)); $("#run").disabled = true; });
+  await loadHistory(); loadDumps(true); loadSchedule(); loadFolders(); about(); live();
+  window.addEventListener("focus", async () => { const s = await D.fs.stat(P.hist).catch(() => null); if (s && s.mtimeMs !== HISTM && !JOB) loadHistory(); });
+  document.addEventListener("visibilitychange", live);
+}
+
+/* The PowerShell engine is published beside this page and copied to %LOCALAPPDATA%\SystemTools\diagnostics, the
+   same folder the .exe uses. A newer engine already there is left alone; the plugins folder is only seeded once. */
+const CORE = ["system-diagnostics", "analyze-dump", "diff-diagnostics", "trends-diagnostics"];
+const verOf = t => (t.match(/TOOL_VERSION\s*=\s*'([\d.]+)'/) || [])[1] || "0";
+const newer = (a, b) => { const [x, y] = [a, b].map(v => v.split(".").map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function install() {
+  const main = P.diag + "/system-diagnostics.ps1", have = await readText(main).catch(() => "");
+  const get = async n => { const r = await fetch("engine/" + n + ".txt"); if (!r.ok) throw new Error(n + " is missing from the app (" + r.status + ")"); return new Uint8Array(await r.arrayBuffer()); };
+  let text = have;
+  try {
+    const files = await Promise.all(CORE.map(async n => [n, await get(n)]));
+    const mine = strip(new TextDecoder().decode(files[0][1]));
+    if (!have || !newer(verOf(have), verOf(mine))) {
+      const seed = !(await D.fs.exists(P.diag + "/plugins"));
+      await D.fs.mkdir(P.diag + "/plugins", {recursive: true});
+      for (const [n, b] of files) { const p = `${P.diag}/${n}.ps1`, old = await D.fs.readFile(p).catch(() => null);
+        if (!old || old.length !== b.length || old.some((v, i) => v !== b[i])) await D.fs.writeFile(p, b); }
+      if (seed) await D.fs.writeFile(P.diag + "/plugins/_sample.ps1.disabled", await get("sample-plugin"));
+      text = mine;
+    }
+  } catch (e) { if (!have) throw e; }
+  VER = verOf(text);
+  // The plain-English fixes live in the engine (Get-LikelyFixes); read them from there so there is one list.
+  RULES = [...text.matchAll(/@\{ Pattern = '((?:[^']|'')+)'\s*; Fix = '((?:[^']|'')+)' \}/g)].map(m => {
+    const ml = m[1].startsWith("(?m)"); return {re: new RegExp(m[1].replace("(?m)", "").replace(/''/g, "'"), ml ? "im" : "i"), fix: m[2].replace(/''/g, "'")}; });
+}
+
+/* ---------- history and findings ---------- */
+const parse = v => { const m = String(v).match(/^\[(\w+)\]\s*([\s\S]*)$/); return m ? {lv: m[1], t: m[2]} : {lv: "INFO", t: String(v)}; };
+const keyOf = f => f.lv + f.t.toLowerCase().replace(/[\d.,]+/g, "#");   // "3 crashes" and "5 crashes" are one finding
+const RANK = {FAIL: 0, WARN: 1, INFO: 2, OK: 3};
+const fixOf = f => f.lv === "OK" ? "" : (RULES.find(r => r.re.test(`[${f.lv}] ${f.t}`)) || {}).fix || "";
+async function loadHistory() {
+  let a = [];
+  try { const j = JSON.parse(await readText(P.hist)); a = Array.isArray(j) ? j : j ? [j] : []; HISTM = (await D.fs.stat(P.hist)).mtimeMs; }
+  catch (e) { if (!/^ENOENT/.test(why(e))) say("Couldn't read the run history: " + why(e)); }
+  const list = v => Array.isArray(v) ? v : v ? [v] : [];
+  RUNS = a.filter(r => r && r.ts).map(r => ({...r, dir: String(r.reportDir || "").replace(/\\/g, "/"), f: list(r.verdicts).map(parse).map(f => ({...f, k: keyOf(f)}))}))
+    .sort((x, y) => new Date(y.ts) - new Date(x.ts));
+  for (const r of RUNS) { r.fail = r.f.filter(f => f.lv === "FAIL").length; r.warn = r.f.filter(f => f.lv === "WARN").length; r.ok = r.f.filter(f => f.lv === "OK").length; }
+  renderHome(); renderReports(); renderFindings(); renderCompare();
+}
+// Runs of the same PC and project before this one: only those are comparable.
+const peers = r => RUNS.filter(x => x.host === r.host && x.project === r.project && new Date(x.ts) < new Date(r.ts));
+const ACTIONS = [[/not elevated/i, "Run again as administrator", () => { $("#oadmin").checked = true; runDiag(); }],
+  [/dump|bug-check|MEMORY\.DMP/i, "Open Crash dumps", () => show("dumps")],
+  [/app crash/i, "Open Reliability Monitor", () => tool("rel")], [/disk/i, "Open Disk Management", () => tool("disk")],
+  [/clock skew/i, "Open date and time settings", () => tool("time")], [/proxy/i, "Open proxy settings", () => tool("proxy")],
+  [/WindowsApps python/i, "Open app aliases", () => tool("alias")], [/CPU|memory/i, "Open Task Manager", () => tool("task")],
+  [/DNS|endpoint|wifi/i, "Open network settings", () => tool("net")]];
+function finding(f, extra = "") {
+  const x = fixOf(f), i = f.lv === "OK" ? -1 : ACTIONS.findIndex(a => a[0].test(f.t));
+  return `<div class="f"><span class="t ${esc(f.lv)}">${esc({FAIL: "Fail", WARN: "Warn", OK: "OK"}[f.lv] || f.lv)}</span><div>${esc(f.t)} ${extra}${x ? `<p>${esc(x)}</p>` : ""}${f.lv === "OK" ? "" : `<div class="bar">${i < 0 ? "" : `<button class="sm" data-act="${i}">${esc(ACTIONS[i][1])}</button>`}<button class="sm" data-claude="${esc(f.t)}">Ask Claude</button></div>`}</div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-act],[data-claude]"); if (!b) return;
+  if (b.dataset.act) ACTIONS[+b.dataset.act][2](); else askClaude(b.dataset.claude); });
+/* Hands the finding to a new Claude Code session in the report's folder. rundll32 passes the link to Windows without
+   a shell; the text is also copied, because the desktop app may not fill it in from the link. */
+function askClaude(t) {
+  const r = RUNS.find(r => r.f.some(f => f.t === t)) || RUNS[0], dir = r ? win(r.dir) : "";
+  const text = `My Windows PC's diagnostic reported: "${t}". The full report is in ${dir || "the latest System-Diagnostics folder"} (start with 00-SUMMARY.txt). Find the cause in the collected files and tell me, in plain steps, how to fix it. Don't change anything without asking.`;
+  navigator.clipboard.writeText(text).catch(() => {});
+  const k = D.childProcess.spawn("rundll32.exe", ["url.dll,FileProtocolHandler", `claude://code/new?folder=${encodeURIComponent(dir)}&q=${encodeURIComponent(text)}`]);
+  k.on("error", e => say("Question copied, but Claude couldn't be opened: " + why(e)));
+  say("Question copied and Claude is opening. If its box is empty, paste with Ctrl+V.");
+}
+function renderHome() {
+  const r = RUNS[0], F = $("#facts");
+  const fact = (b, s, v) => `<button data-go="${v}"><b>${esc(b)}</b><span>${esc(s)}</span></button>`;
+  const age = r ? Math.floor((Date.now() - new Date(r.ts)) / 864e5) : null;
+  F.innerHTML = (r ? fact(r.fail, r.fail === 1 ? "failure" : "failures", "findings") + fact(r.warn, r.warn === 1 ? "warning" : "warnings", "findings") + fact(r.ok, "checks OK", "reports")
+    + fact(age < 1 ? "Today" : age === 1 ? "Yesterday" : age + " days ago", "last run", "reports") : fact("None", "runs so far", "home")) + fact(DUMPS ? DUMPS.length : "…", "crash files, last 90 days", "dumps");
+  if (!r) { $("#atth").textContent = "Start with a first run"; $("#att").innerHTML = '<p>Nothing has been checked on this PC yet. Press Run diagnostics now; it takes a few minutes and changes nothing.</p>'; return; }
+  const bad = r.f.filter(f => f.lv === "FAIL" || f.lv === "WARN").sort((a, b) => RANK[a.lv] - RANK[b.lv]), old = peers(r), prev = old[0];
+  const gone = prev ? prev.f.filter(f => RANK[f.lv] < 2 && !r.f.some(x => x.k === f.k)) : [];
+  $("#atth").textContent = bad.length ? plural(bad.length, "thing") + (bad.length === 1 ? " needs" : " need") + " attention" : "Nothing needs attention";
+  $("#att").innerHTML = (age > 14 ? `<p class="note">The last run is ${age} days old. Run it again for a current picture.</p>` : "")
+    + bad.map(f => { const n = old.filter(o => o.f.some(x => x.k === f.k)).length;
+      return finding(f, prev ? `<span class="n">${n && prev.f.some(x => x.k === f.k) ? "seen in " + (n + 1) + " runs" : n ? "back again" : "new"}</span>` : ""); }).join("")
+    + (bad.length ? "" : "<p>Every check in the last run passed.</p>")
+    + (gone.length ? `<h3>Cleared since the run before</h3>${gone.map(f => `<p class="note">${esc(f.t)}</p>`).join("")}` : "");
+}
+
+/* ---------- running the diagnostic ---------- */
+async function runDiag() {
+  if (JOB) return say("Something is still running.");
+  show("home"); saveOpts();
+  const n = id => Math.max(0, Math.min(600, parseInt($(id).value, 10) || 0)), admin = $("#oadmin").checked;
+  const cmd = `& ${lit(win(P.diag + "/system-diagnostics.ps1"))} -ProjectName 'System' -PerfSampleSeconds ${n("#operf")} -CaptureNetSeconds ${n("#onet")}`
+    + ($("#osan").checked ? " -Sanitize" : "") + ($("#omini").checked ? " -IncludeMiniDumps" : "") + ($("#okern").checked ? " -AnalyzeKernelDump" : "")
+    + (FOLD.ExtraSymbolPaths.length ? " -ExtraSymbolPath " + arr(FOLD.ExtraSymbolPaths) : "");
+  const out = $("#out"), st = $("#runst"), bar = $("#rprog"), t0 = Date.now(), before = RUNS[0]?.ts; let step = "Starting";
+  out.hidden = bar.hidden = false; out.textContent = ""; bar.firstChild.style.width = "2%";
+  $("#run").disabled = true; $("#stop").hidden = admin;   // Windows doesn't let this app stop an administrator's program
+  const clock = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); st.textContent = `${step} (${Math.floor(s / 60)}:${pad(s % 60)})`; }, 500);
+  JOB = ps(cmd, {admin, onLine: l => {
+    const m = l.match(/^  (\d+)\. (.+)/); if (m && +m[1] <= 11) { step = m[2]; bar.firstChild.style.width = Math.round(+m[1] / 11 * 95) + "%"; }
+    const low = out.scrollHeight - out.scrollTop - out.clientHeight < 40; out.append(l + "\n"); if (low) out.scrollTop = out.scrollHeight; }});
+  let end;
+  try { await JOB.done; await loadHistory();
+    end = RUNS[0] && RUNS[0].ts !== before ? `Done: ${plural(RUNS[0].fail, "failure")}, ${plural(RUNS[0].warn, "warning")}` : "It ended without saving a report. See the output below."; loadDumps(true); }
+  catch (e) { end = why(e); }
+  clearInterval(clock); JOB = null; st.textContent = end; bar.hidden = true; $("#run").disabled = false; $("#stop").hidden = true;
+  if (document.hidden || !document.hasFocus()) D.notification?.show({body: "Diagnostics: " + end}).catch(() => {});
+}
+const OPTS = ["oadmin", "osan", "omini", "okern", "operf", "onet", "dadmin"];
+const saveOpts = () => pref.set("opts", Object.fromEntries(OPTS.map(i => [i, $("#" + i).type === "checkbox" ? $("#" + i).checked : $("#" + i).value])));
+
+/* ---------- live reading: one PowerShell loop, only while Home is on screen ---------- */
+const LOOP = `$ErrorActionPreference='SilentlyContinue'
+$n=[Environment]::ProcessorCount; $prev=@{}; $t=[DateTime]::UtcNow
+while($true){
+ $o=Get-CimInstance Win32_OperatingSystem
+ $c=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"
+ $d=Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk -Filter "Name='_Total'"
+ $now=[DateTime]::UtcNow; $s=($now-$t).TotalSeconds; $t=$now; $cur=@{}
+ $p=foreach($x in Get-Process){ $u=$x.TotalProcessorTime; if($null -ne $u){ $m=$u.TotalMilliseconds; $cur[$x.Id]=$m; $q=if($prev.ContainsKey($x.Id)){($m-$prev[$x.Id])/10/$s/$n}else{0} }else{$q=0}; [pscustomobject]@{n=$x.ProcessName;c=[math]::Round([math]::Max(0,$q),1);m=$x.WorkingSet64} }
+ $prev=$cur
+ $g=$p|Group-Object n|ForEach-Object{[pscustomobject]@{n=$_.Name;k=$_.Count;c=[math]::Round(($_.Group|Measure-Object c -Sum).Sum,1);m=($_.Group|Measure-Object m -Sum).Sum}}
+ [pscustomobject]@{cpu=$c.PercentProcessorTime;mt=$o.TotalVisibleMemorySize;mf=$o.FreePhysicalMemory;disk=if($d){100-$d.PercentIdleTime};up=((Get-Date)-$o.LastBootUpTime).TotalHours
+  vol=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3'|ForEach-Object{@{d=$_.DeviceID;s=$_.Size;f=$_.FreeSpace}});top=@($g|Sort-Object c,m -Descending|Select-Object -First 7)}|ConvertTo-Json -Compress -Depth 4
+ Start-Sleep 3 }`;
+function live() {
+  const want = VIEW === "home" && !document.hidden && P.pc !== undefined;
+  if (!want) { LIVE?.stop(); LIVE = null; return; }
+  if (LIVE) return;
+  const me = LIVE = ps(LOOP, {onLine: l => { if (LIVE === me) try { drawLive(JSON.parse(l)); } catch {} }});
+  const end = e => { if (LIVE === me) { LIVE = null; $("#live").innerHTML = `<p class="note">The live reading stopped${e ? ": " + esc(why(e)) : ""}.</p><button class="sm" id="lre">Start it again</button>`; $("#lre").onclick = live; } };
+  me.done.then(() => end(), end);
+}
+function drawLive(x) {
+  const m = (n, p, t) => { const v = Math.max(0, Math.min(100, Math.round(p || 0))); return `<div class="m"><div><span>${esc(n)}</span><b>${esc(t || v + "%")}</b></div><div class="prog${v >= 90 ? " hot" : ""}"><i style="width:${v}%"></i></div></div>`; };
+  const used = x.mt - x.mf, h = x.up || 0;
+  $("#live").innerHTML = m("Processor", x.cpu) + (x.mt ? m("Memory", used / x.mt * 100, `${size(used * 1024)} of ${size(x.mt * 1024)}`) : "") + (x.disk == null ? "" : m("Disk activity", x.disk))
+    + [].concat(x.vol || []).filter(v => v.s).map(v => m("Drive " + v.d, (1 - v.f / v.s) * 100, size(+v.f) + " free")).join("")
+    + `<table><thead><tr><th>Busiest programs</th><th class="r">Processor</th><th class="r">Memory</th></tr></thead><tbody>${[].concat(x.top || []).map(p => `<tr><td>${esc(p.n)}${p.k > 1 ? ` <span class="note">×${esc(p.k)}</span>` : ""}</td><td class="r">${esc(p.c)}%</td><td class="r">${esc(size(+p.m))}</td></tr>`).join("")}</tbody></table>
+    <p class="note">On for ${h >= 48 ? plural(Math.floor(h / 24), "day") : plural(Math.floor(h), "hour")}. Updates every few seconds.</p>`;
+}
+const TOOLS = {task: ["Task Manager", "taskmgr"], rel: ["Reliability Monitor", "perfmon /rel"], ev: ["Event Viewer", "eventvwr.msc"], dev: ["Device Manager", "devmgmt.msc"], disk: ["Disk Management", "diskmgmt.msc"], clean: ["Free up space", "ms-settings:storagesense"],
+  wu: ["Windows Update", "ms-settings:windowsupdate"], start: ["Startup apps", "ms-settings:startupapps"], net: ["Network settings", "ms-settings:network-status"], mem: ["Memory test", "mdsched"], proxy: ["Proxy settings", "ms-settings:network-proxy"], time: ["Date and time", "ms-settings:dateandtime"], alias: ["App aliases", "ms-settings:advanced-apps"]};
+const tool = k => D.childProcess.exec(`start "" ${TOOLS[k][1]}`).then(r => say(r.code ? "Windows couldn't open " + TOOLS[k][0] : "Opening " + TOOLS[k][0]), e => say(why(e)));
+
+/* ---------- reports ---------- */
+let CUR = null, SEQ = 0;
+function renderReports() {
+  $("#rlist").innerHTML = RUNS.length ? RUNS.map((r, i) => `<button class="row" data-r="${i}" aria-current="${CUR === r.ts}">${esc(day(r.ts))}<small>${plural(r.fail, "failure")}, ${plural(r.warn, "warning")}, ${esc(r.project)} on ${esc(r.host)}</small></button>`).join("") : '<p class="note">No runs yet. Start one on Home.</p>';
+  if (VIEW === "reports") openRun(RUNS.find(r => r.ts === CUR) || RUNS[0]);
+}
+async function openRun(r) {
+  if (!r) return $("#rview").innerHTML = ""; CUR = r.ts; const seq = ++SEQ;
+  all("#rlist [data-r]").forEach(b => b.setAttribute("aria-current", RUNS[b.dataset.r] === r));
+  const ents = (await D.fs.readdir(r.dir).catch(() => null)), files = [];
+  if (ents) await Promise.all(ents.filter(e => e.isFile).map(async e => files.push({n: e.name, s: (await D.fs.stat(r.dir + "/" + e.name).catch(() => ({size: 0}))).size})));
+  if (seq !== SEQ) return;
+  files.sort((a, b) => a.n < b.n ? -1 : 1);
+  const v = $("#rview"), f = [...r.f].sort((a, b) => RANK[a.lv] - RANK[b.lv]);
+  v.innerHTML = `<section><h2>${esc(day(r.ts))}</h2><div class="bar">${ents ? '<button class="sm" id="rh">Open in browser</button><button class="sm" id="rf">Show in folder</button><button class="sm" id="rd">Delete report</button>' : '<span class="note">The report folder is no longer on this PC. The findings are kept in the history.</span>'}</div>${f.map(x => finding(x)).join("")}</section>
+    ${ents ? `<section id="rfs"><h2>${plural(files.length, "collected file")}</h2><div class="tools">${files.map((x, i) => `<button class="sm" data-f="${i}">${esc(x.n)} <span class="note">${size(x.s)}</span></button>`).join("")}</div><div id="rfile" style="margin-top:16px"></div></section>` : ""}`;
+  if (!ents) return;
+  $("#rh").onclick = () => D.shell.openPath(win(r.dir + "/00-summary.html")).catch(e => say(why(e)));
+  $("#rf").onclick = () => D.shell.showItemInFolder(win(r.dir)).catch(e => say(why(e)));
+  $("#rd").onclick = async () => { if (!await ask("Delete this report?", `${win(r.dir)} and its zip go to the Recycle Bin. The findings stay in the history.`, "Move to Recycle Bin")) return;
+    try { await D.shell.trashItem(win(r.dir)); if (await D.fs.exists(r.dir + ".zip")) await D.shell.trashItem(win(r.dir + ".zip")); say("Moved to the Recycle Bin."); } catch (e) { say("Couldn't delete it: " + why(e)); } openRun(r); };
+  all("#rview [data-f]").forEach(b => b.onclick = () => openFile(r.dir + "/" + files[b.dataset.f].n, files[b.dataset.f].s, $("#rfile")));
+}
+function csv(t) { const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c !== '"') f += c; else if (t[i + 1] === '"') { f += c; i++; } else q = false; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; } else if (c === "\n") { row.push(f.replace(/\r$/, "")); rows.push(row); row = []; f = ""; } else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.length > 1 || r[0]); }
+async function openFile(p, n, el) {
+  const name = base(p), head = `<h3>${esc(name)}</h3>`;
+  if (!/\.(txt|csv|log|json|xml|wer|ps1|disabled|html)$/i.test(name) || n > 20e6) { el.innerHTML = head + '<p class="note">This file opens in its own program.</p><button class="sm" id="fo">Open it</button>'; $("#fo").onclick = () => D.shell.openPath(win(p)).catch(e => say(why(e))); return; }
+  let t; try { t = await readText(p); } catch (e) { el.innerHTML = head + `<p>Couldn't read it: ${esc(why(e))}</p>`; return; }
+  if (/\.html$/i.test(name)) { el.innerHTML = head; el.append(frame(t)); return; }
+  if (/\.csv$/i.test(name)) { const rows = csv(t.replace(/^#TYPE.*\n/, "")), h = rows.shift() || [];
+    el.innerHTML = head + '<div class="bar"><input type="search" placeholder="Filter rows" aria-label="Filter rows"><span class="note"></span></div><div class="scroll"></div>';
+    const draw = () => { const q = el.querySelector("input").value.toLowerCase(), m = rows.filter(r => r.join(" ").toLowerCase().includes(q));
+      el.querySelector(".note").textContent = plural(m.length, "row") + (m.length > 400 ? ", first 400 shown" : "");
+      el.querySelector(".scroll").innerHTML = `<table><thead><tr>${h.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${m.slice(0, 400).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; };
+    el.querySelector("input").oninput = draw; draw(); }
+  else el.innerHTML = head + `<pre tabindex="0">${esc(t.slice(0, 500000))}</pre>${t.length > 500000 ? '<p class="note">Only the first part is shown.</p>' : ""}`;
+  el.scrollIntoView({block: "nearest"});
+}
+// Report pages are shown in a frame with every permission off: no scripts, no links out.
+function frame(html) { const f = document.createElement("iframe"); f.setAttribute("sandbox", ""); f.title = "Report"; f.src = URL.createObjectURL(new Blob([html], {type: "text/html;charset=utf-8"})); return f; }
+
+/* ---------- findings across runs ---------- */
+function renderFindings() {
+  const last = RUNS[0], shown = RUNS.slice(0, 30).reverse(), top = Math.max(1, ...shown.map(r => r.fail + r.warn));
+  $("#trend").innerHTML = RUNS.length ? `<div class="chart">${shown.map(r => { const t = `${day(r.ts)}: ${plural(r.fail, "failure")}, ${plural(r.warn, "warning")}`; return `<button data-ts="${esc(r.ts)}" title="${esc(t)}" aria-label="${esc(t)}"><i class="x" style="height:${r.fail / top * 100}%"></i><i style="height:${r.warn / top * 100}%"></i></button>`; }).join("")}</div><p class="note key"><i class="x"></i>Failures<i></i>Warnings. Tallest bar: ${top}. ${shown.length < 2 ? "One run so far." : `${esc(day(shown[0].ts))} to ${esc(day(last.ts))}.`} Press a bar to open its report.</p>` : '<p class="note">No runs yet.</p>';
+  all("#trend [data-ts]").forEach(b => b.onclick = () => { CUR = b.dataset.ts; show("reports"); });
+  const M = new Map(); for (const r of RUNS) for (const f of r.f) { const e = M.get(f.k) || M.set(f.k, {...f, n: 0, last: r.ts, now: false}).get(f.k); if (e.r !== r) { e.r = r; e.n++; } e.first = r.ts; if (r === last) e.now = true; }
+  const q = $("#fq").value.toLowerCase(), lv = $("#fl").value, s = $("#fs").value;
+  const l = [...M.values()].filter(f => (!lv || (lv === "bad" ? RANK[f.lv] < 2 : f.lv === lv)) && (!s || f.now === (s === "now")) && f.t.toLowerCase().includes(q)).sort((a, b) => b.now - a.now || RANK[a.lv] - RANK[b.lv] || b.n - a.n);
+  $("#fc").textContent = plural(l.length, "finding");
+  $("#flist").innerHTML = l.slice(0, 200).map(f => finding(f, `<p>${f.now ? "In the last run" : "Last seen " + esc(day(f.last))}, ${plural(f.n, "run")} of ${RUNS.length}, first ${esc(day(f.first))}</p>`)).join("") || '<p class="note">Nothing matches.</p>';
+}
+
+/* ---------- compare ---------- */
+function renderCompare() { const keep = [$("#ca").value, $("#cb").value];
+  for (const [i, id] of ["#ca", "#cb"].entries()) { $(id).innerHTML = RUNS.map(r => `<option value="${esc(r.ts)}">${esc(day(r.ts))}</option>`).join(""); $(id).value = RUNS.some(r => r.ts === keep[i]) ? keep[i] : RUNS[i ? 0 : Math.min(1, RUNS.length - 1)]?.ts; }
+  $("#cgo").disabled = RUNS.length < 2; $("#cst").textContent = RUNS.length < 2 ? "Needs two runs." : ""; }
+async function compare() {
+  let [a, b] = ["#ca", "#cb"].map(i => RUNS.find(r => r.ts === $(i).value)); if (a === b) return $("#cst").textContent = "Pick two different runs.";
+  if (new Date(a.ts) > new Date(b.ts)) { [a, b] = [b, a]; $("#ca").value = a.ts; $("#cb").value = b.ts; }
+  const only = (x, y) => x.f.filter(f => RANK[f.lv] < 2 && !y.f.some(z => z.k === f.k)), add = only(b, a), gone = only(a, b), o = $("#cout");
+  o.innerHTML = `<h3>${plural(add.length, "new problem")}</h3>${add.map(f => finding(f)).join("")}<h3>${plural(gone.length, "problem")} cleared</h3>${gone.map(f => finding(f)).join("")}<h3>Drivers, updates, services and startup</h3><div id="cd"><p class="note">Comparing the collected files…</p></div>`;
+  $("#cgo").disabled = true;
+  try {
+    const at = async r => await D.fs.exists(r.dir) ? r.dir : await D.fs.exists(r.dir + ".zip") ? r.dir + ".zip" : null, [x, y] = await Promise.all([at(a), at(b)]);
+    if (!x || !y) throw new Error("the report from " + day((x ? b : a).ts) + " is no longer on this PC");
+    const tmp = jobPath("txt"); let t; await psText(`& ${lit(win(P.diag + "/diff-diagnostics.ps1"))} -Old ${lit(win(x))} -New ${lit(win(y))} -OutFile ${lit(win(tmp))}`);
+    try { t = await readText(tmp); } finally { D.fs.rm(tmp, {force: true}).catch(() => {}); }
+    const i = t.indexOf("--- Hotfixes"); if (i > 0) t = t.slice(i);
+    $("#cd").innerHTML = `<pre tabindex="0">${t.trim().split(/\r?\n/).map(l => { const c = /^---/.test(l) ? "h" : /^\s+\+|^Added/.test(l) ? "a" : /^\s+- |^Removed/.test(l) ? "d" : /^\s+~/.test(l) ? "m" : ""; return c ? `<span class="${c}">${esc(l)}</span>` : esc(l); }).join("\n")}</pre>`;
+  } catch (e) { $("#cd").innerHTML = `<p>Couldn't compare the files: ${esc(why(e))}.</p>`; }
+  $("#cgo").disabled = false;
+}
+
+/* ---------- crash dumps ---------- */
+let DUMPS = null, PAST = [], FOLD = {ExtraDumpScanPaths: [], ExtraSymbolPaths: []}, DNOTE = "", DJOB = null, DSEL = "";
+async function dumpJson(args, o) { const f = jobPath("json"), last = [], h = ps(`& ${lit(win(P.diag + "/analyze-dump.ps1"))} ${args} -JsonOut ${lit(win(f))}`, {...o, onLine: l => { if (l.trim()) last.push(l.trim()); o?.onLine?.(l); }});
+  return {stop: h.stop, done: (async () => { try { await h.done; return JSON.parse(await readText(f)); } catch (e) { throw /^ENOENT/.test(why(e)) ? new Error(last.slice(-3).join(" ") || "the script gave no result.") : e; } finally { D.fs.rm(f, {force: true}).catch(() => {}); } })()}; }
+async function loadDumps(quiet) {
+  const admin = !quiet && $("#dadmin").checked; $("#dre").disabled = true; if (!quiet) $("#dlist").innerHTML = '<p class="note">Looking…</p>';
+  try { await loadFolders(); const j = await (await dumpJson("-List -Days 90" + (FOLD.ExtraDumpScanPaths.length ? " -ScanPath " + arr(FOLD.ExtraDumpScanPaths) : ""), {admin})).done; const l = [].concat(j.dumps || []); DUMPS = quiet && DUMPS ? [...l, ...DUMPS.filter(d => !l.some(x => x.path === d.path))] : l; DNOTE = j.note || ""; }   // a quiet reload keeps what an administrator's look found
+  catch (e) { DUMPS ||= []; DNOTE = "Couldn't list the crash files: " + why(e); }
+  PAST = (await D.fs.readdir(P.root).catch(() => [])).filter(e => e.isDirectory && /^DumpAnalysis-/.test(e.name)).map(e => e.name).sort().reverse().slice(0, 20);
+  $("#dre").disabled = false; renderHome(); renderDumps();
+}
+function renderDumps() {
+  $("#dlist").innerHTML = `<h3>${plural((DUMPS || []).length, "crash file")}, last 90 days</h3>${DNOTE ? `<p class="note">${esc(DNOTE)}</p>` : ""}${(DUMPS || []).map((d, i) => `<button class="row" data-d="${i}" aria-current="${d.path === DSEL}">${esc(d.kind)}<small>${esc(d.written)}, ${esc(d.sizeMB)} MB<br>${esc(d.name)}</small></button>`).join("")}
+    ${PAST.length ? `<h3>Earlier explanations</h3>${PAST.map((n, i) => `<button class="row" data-p="${i}">${esc(n.replace(/^DumpAnalysis-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d).*/, "$1-$2-$3 $4:$5"))}</button>`).join("")}` : ""}`;
+  all("#dlist [data-d]").forEach(b => b.onclick = () => analyze(DUMPS[b.dataset.d].path));
+  all("#dlist [data-p]").forEach(b => b.onclick = () => showDump(P.root + "/" + PAST[b.dataset.p] + "/dump-analysis.html"));
+}
+async function showDump(p) { const v = $("#dview");
+  try { const t = await readText(p); v.innerHTML = '<div class="bar"><button class="sm" id="dop">Open in browser</button><button class="sm" id="dfo">Show in folder</button></div>'; v.append(frame(t));
+    $("#dop").onclick = () => D.shell.openPath(win(p)).catch(e => say(why(e))); $("#dfo").onclick = () => D.shell.showItemInFolder(win(p)).catch(e => say(why(e))); }
+  catch (e) { v.innerHTML = `<p>Couldn't open the explanation: ${esc(why(e))}</p>`; } }
+async function analyze(path) {
+  if (DJOB) return say("A crash file is already being analyzed.");
+  DSEL = path; renderDumps(); saveOpts(); const admin = $("#dadmin").checked;
+  $("#dview").innerHTML = `<h2>Explaining ${esc(base(path))}</h2><p class="note">The first one downloads symbols from Microsoft and can take a few minutes.</p>${admin ? "" : '<button id="dstop">Stop</button>'}<pre id="dlog" style="margin-top:12px"></pre>`;
+  DJOB = {}; if (!admin) $("#dstop").onclick = () => DJOB?.stop?.();
+  try { DJOB = await dumpJson(`-Path ${lit(path)} -NoOpen` + (FOLD.ExtraSymbolPaths.length ? " -ExtraSymbolPath " + arr(FOLD.ExtraSymbolPaths) : ""), {admin, onLine: l => { if (l.trim()) $("#dlog")?.append(l + "\n"); }});
+    const j = await DJOB.done; if (j.error) throw new Error(j.error);
+    await showDump(j.html.replace(/\\/g, "/")); loadDumps(true); }
+  catch (e) { const t = why(e), no = /cdb\.exe/.test(t);
+    $("#dview").innerHTML = `<h2>${no ? "The Windows debugger isn't installed" : "Not explained"}</h2><p>${esc(no ? "Reading crash files needs Microsoft's free debugger, WinDbg." : t)}</p>${no ? '<button class="go" id="dget">Install WinDbg</button><pre id="dlog" style="margin-top:12px" hidden></pre>' : ""}`;
+    if (no) $("#dget").onclick = async ev => { ev.target.disabled = true; const o = $("#dlog"); o.hidden = false; let ok = false;
+      try { await ps("winget install --id Microsoft.WinDbg --exact --accept-source-agreements --accept-package-agreements --disable-interactivity", {onLine: l => { if (l.trim().length > 3) o.append(l + "\n"); }}).done; ok = true; } catch (x) { o.append(why(x)); }
+      if (ok) { o.append("Finished. Trying the crash file again.\n"); DJOB = null; if (!pref.get("wd", 0)) { pref.set("wd", 1); analyze(path); } else ev.target.disabled = false; } }; }
+  DJOB = null;
+}
+async function browse() {
+  // The dialog belongs to a hidden, topmost form so it opens in front of this window.
+  const t = await psText("Add-Type -AssemblyName System.Windows.Forms\n$f=New-Object Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false;Opacity=0}\n$f.Show();$f.Activate()\n$d=New-Object Windows.Forms.OpenFileDialog -Property @{Filter='Crash files|*.dmp;*.mdmp;*.hdmp';Title='Choose a crash file'}\nif($d.ShowDialog($f) -eq 'OK'){\"FILE:$($d.FileName)\"}\n$f.Close()").catch(e => { say(why(e)); return ""; });
+  const m = t.match(/^FILE:(.+)$/m); if (m) analyze(m[1].trim());
+}
+
+/* ---------- plugins ---------- */
+async function loadPlugins() {
+  const dir = P.diag + "/plugins", l = (await D.fs.readdir(dir).catch(() => [])).filter(e => e.isFile && /\.ps1(\.disabled)?$/i.test(e.name)).map(e => e.name).sort();
+  $("#plist").innerHTML = l.map((n, i) => { const on = !/\.disabled$/i.test(n); return `<div class="f"><input type="checkbox" data-i="${i}" ${on ? "checked" : ""} aria-label="Run ${esc(n)}"><div>${esc(n.replace(/\.disabled$/i, ""))} <span class="note">${on ? "runs every time" : "off"}</span><div class="bar"><button class="sm" data-v="${i}">View</button><button class="sm" data-x="${i}">Delete</button></div></div></div>`; }).join("") || '<p class="note">No plugins yet.</p>';
+  const each = (k, fn) => all(`#plist [data-${k}]`).forEach(b => b.onclick = () => fn(l[b.dataset[k]]).catch(e => say(why(e))).then(k === "v" ? () => {} : loadPlugins));
+  each("i", async n => { const to = /\.disabled$/i.test(n) ? n.replace(/\.disabled$/i, "") : n + ".disabled"; if (await D.fs.exists(dir + "/" + to)) throw new Error("There is already a file named " + to); await D.fs.rename(dir + "/" + n, dir + "/" + to); });
+  each("v", n => openFile(dir + "/" + n, 0, $("#pview")));
+  each("x", async n => { if (await ask("Delete this plugin?", n + " goes to the Recycle Bin.", "Move to Recycle Bin")) await D.shell.trashItem(win(dir + "/" + n)); });
+}
+async function addPlugin(f) { const dir = P.diag + "/plugins"; if (!f) return;
+  if (!/\.ps1$/i.test(f.name)) return say("A plugin must be a .ps1 file.");
+  try { if (await D.fs.exists(dir + "/" + f.name) && !await ask("Replace the plugin?", f.name + " is already there.", "Replace it")) return;
+    await D.fs.writeFile(dir + "/" + f.name, new Uint8Array(await f.arrayBuffer())); say("Added " + f.name + ". It runs from the next diagnostic."); } catch (e) { say(why(e)); }
+  $("#pfile").value = ""; loadPlugins(); }
+
+/* ---------- settings ---------- */
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], TASK = "-TaskPath '\\SystemTools\\' -TaskName 'WeeklyDiagnostics'";   // same task as the .exe
+async function loadSchedule() {
+  try { const j = await psJson(`$t=Get-ScheduledTask ${TASK} -ErrorAction SilentlyContinue; if($t){$i=$t|Get-ScheduledTaskInfo; @{at=[string]$t.Triggers[0].StartBoundary;days=[int]$t.Triggers[0].DaysOfWeek;san=[bool]("$($t.Actions[0].Execute) $($t.Actions[0].Arguments)" -match 'Sanitize');next=if($i.NextRunTime){$i.NextRunTime.ToString('s')};last=if($i.LastRunTime.Year -gt 2000){$i.LastRunTime.ToString('s')}}|ConvertTo-Json -Compress}else{'{}'}`);
+    $("#srem").disabled = !j.at; $("#sst").textContent = j.at ? `On. Next run ${j.next ? day(j.next) : "not set"}${j.last ? ", last ran " + day(j.last) : ""}.` : "Off. Choose a day and time to run the diagnostic every week.";
+    if (j.at) { $("#sday").value = DAYS[Math.max(0, Math.log2(j.days || 1) | 0)]; $("#stime").value = j.at.slice(11, 16); $("#ssan").checked = j.san; } }
+  catch (e) { $("#sst").textContent = "Couldn't read the schedule: " + why(e); }
+}
+async function setSchedule(on) {
+  const d = $("#sday").value, t = $("#stime").value; if (on && (!DAYS.includes(d) || !/^\d\d:\d\d$/.test(t))) return say("Choose a day and a time.");
+  $("#sset").disabled = $("#srem").disabled = true;
+  try { await psText("$ErrorActionPreference='Stop'\n" + (on ? `$a=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ${lit(`-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "${win(P.diag + "/system-diagnostics.ps1")}"${$("#ssan").checked ? " -Sanitize" : ""}`)}
+$g=New-ScheduledTaskTrigger -Weekly -DaysOfWeek ${d} -At '${t}'
+$s=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask ${TASK} -Action $a -Trigger $g -Settings $s -Force | Out-Null` : `Unregister-ScheduledTask ${TASK} -Confirm:$false`)); say(on ? "Weekly run saved." : "Weekly run turned off."); }
+  catch (e) { say("Couldn't change the schedule: " + why(e)); }
+  $("#sset").disabled = false; loadSchedule();
+}
+const setFile = () => P.app + "/settings.json";   // shared with the .exe: keep keys this app doesn't know
+async function loadFolders(raw) { let j = {}; try { j = JSON.parse(await readText(setFile())); } catch (e) { if (raw && !/^ENOENT/.test(why(e))) throw e; }
+  FOLD = {...j, ExtraDumpScanPaths: j.ExtraDumpScanPaths || [], ExtraSymbolPaths: j.ExtraSymbolPaths || []};
+  if (!raw && VIEW !== "settings") { $("#xscan").value = FOLD.ExtraDumpScanPaths.join("\n"); $("#xsym").value = FOLD.ExtraSymbolPaths.join("\n"); } }
+async function saveFolders() { const l = i => $(i).value.split("\n").map(x => x.trim()).filter(Boolean);
+  try { await loadFolders(true); FOLD.ExtraDumpScanPaths = l("#xscan"); FOLD.ExtraSymbolPaths = l("#xsym"); await D.fs.writeFile(setFile(), JSON.stringify(FOLD, null, 2), "utf8"); say("Folders saved."); loadDumps(true); } catch (e) { say("Couldn't save: " + why(e)); } }
+function about() { $("#about").innerHTML = `<p>Diagnostic engine version ${esc(VER)}. The app updates itself when a new version is published.</p><p class="note">Everything stays on this PC. Asking Claude about a finding is the only thing that sends anything, and only when you press it.</p>
+  <table><tbody>${[["Reports", P.root], ["Run history", P.hist], ["Scripts", P.diag]].map(([a, b]) => `<tr><th>${a}</th><td>${esc(win(b))}</td></tr>`).join("")}</tbody></table>`; }
+
+/* ---------- tabs, search, events ---------- */
+const TABS = {home: "Home", reports: "Reports", findings: "Findings", compare: "Compare", dumps: "Crash dumps", plugins: "Plugins", settings: "Settings"};
+function show(v) { VIEW = v; all("[data-view]").forEach(e => e.hidden = e.dataset.view !== v); all("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.go === v));
+  if (v === "reports") renderReports(); if (v === "plugins") loadPlugins(); live(); window.scrollTo(0, 0); }
+function search() {
+  const q = $("#q").value.trim().toLowerCase(), h = $("#hits"), hit = []; if (!q) return h.hidden = true;
+  const add = (t, s, go) => { if ((t + " " + s).toLowerCase().includes(q)) hit.push({t, s, go}); };
+  const seen = new Set(); for (const r of RUNS) for (const f of r.f) if (!seen.has(f.k)) { seen.add(f.k); add(f.t, "Finding, " + day(r.ts), () => { $("#fq").value = f.t; $("#fl").value = $("#fs").value = ""; renderFindings(); show("findings"); }); }
+  for (const r of RUNS) add(day(r.ts), "Report", () => { CUR = r.ts; show("reports"); });
+  for (const d of DUMPS || []) add(d.name, "Crash file, " + d.kind, () => { show("dumps"); analyze(d.path); });
+  for (const k in TOOLS) add(TOOLS[k][0], "Windows tool", () => tool(k));
+  for (const k in TABS) add(TABS[k], "Tab", () => show(k));
+  h.innerHTML = hit.slice(0, 25).map((x, i) => `<button class="row" data-h="${i}">${esc(x.t)}<small>${esc(x.s)}</small></button>`).join("") || '<p class="note" style="padding:8px;margin:0">Nothing found.</p>'; h.hidden = false;
+  all("#hits [data-h]").forEach(b => b.onclick = () => { h.hidden = true; $("#q").value = ""; hit[b.dataset.h].go(); });
+}
+function bind() {
+  $("#tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" data-go="${k}">${v}</button>`).join("");
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); if (!e.target.closest(".find")) $("#hits").hidden = true; });
+  $("#tools").innerHTML = Object.entries(TOOLS).slice(0, 10).map(([k, v]) => `<button class="sm" data-tool="${k}">${v[0]}</button>`).join(""); all("[data-tool]").forEach(b => b.onclick = () => tool(b.dataset.tool));
+  $("#rlist").onclick = e => { const b = e.target.closest("[data-r]"); if (b) openRun(RUNS[b.dataset.r]); };
+  $("#sday").innerHTML = DAYS.map(d => `<option${d === "Sunday" ? " selected" : ""}>${d}</option>`).join("");
+  const o = pref.get("opts", {}); for (const i of OPTS) { const e = $("#" + i); if (o[i] != null) e.type === "checkbox" ? e.checked = !!o[i] : e.value = o[i]; e.onchange = saveOpts; }
+  $("#run").onclick = runDiag; $("#stop").onclick = () => JOB?.stop(); $("#cgo").onclick = compare; $("#dre").onclick = () => loadDumps(); $("#dbr").onclick = browse;
+  $("#q").oninput = search; $("#q").onkeydown = e => { if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); const b = $("#hits button"); if (b) e.key === "Enter" ? b.click() : b.focus(); } if (e.key === "Escape") $("#hits").hidden = true; };
+  $("#hits").onkeydown = e => { const b = document.activeElement, n = {ArrowDown: b.nextElementSibling, ArrowUp: b.previousElementSibling || $("#q")}[e.key]; if (n) { e.preventDefault(); n.focus(); } if (e.key === "Escape") { $("#hits").hidden = true; $("#q").focus(); } };
+  document.addEventListener("keydown", e => { if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); $("#q").select(); } });
+  $("#fq").oninput = $("#fl").onchange = $("#fs").onchange = renderFindings;
+  $("#pfile").onchange = e => addPlugin(e.target.files[0]); $("#pdir").onclick = () => D.shell.openPath(win(P.diag + "/plugins")).catch(e => say(why(e)));
+  $("#sset").onclick = () => setSchedule(true); $("#srem").onclick = () => setSchedule(false); $("#xsave").onclick = saveFolders; $("#sman").onclick = () => D.permissions.manage().catch(e => say(why(e)));
+}
+start();
+}
+</script>
+</body>
+</html>
