@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>System Tools</title>
-<meta name="claude:search" content="A desktop app for checking the health of a Windows PC. It runs a full diagnostic with live progress, lists what needs attention with a fix for each, opens every report and collected file, compares two runs, explains crash dumps, and shows live processor, memory and disk use. Also called System-tools Diagnostics. Tabs across the top, white with deep teal, light and dark.">
+<meta name="claude:search" content="A desktop app for checking the health of a Windows PC. It runs a full diagnostic with live progress, lists what needs attention with a fix for each, opens every report and collected file, compares two runs, explains crash dumps, shows live system use, runs common fixes, shows what fills a drive, and switches startup programs on or off. Also called System-tools Diagnostics. Tabs across the top, white with deep teal, light and dark.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,6 +65,11 @@ th{position:sticky;top:0;background:var(--bg);color:var(--muted);font-weight:600
 iframe{width:100%;height:76vh;border:1px solid var(--line);border-radius:7px;background:var(--card)}
 dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#0008}
 #msg{position:fixed;bottom:16px;left:50%;translate:-50%;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;max-width:92vw;z-index:20;overflow-wrap:anywhere}
+.sz{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:4px 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sz>button:first-child,.sz>span:first-child{text-align:left;border:0;background:none;padding:6px 0;min-height:34px;overflow-wrap:anywhere}.sz>button:first-child{font-weight:600;color:var(--accent)}
+.sz b{text-align:right;font-variant-numeric:tabular-nums}.sz .prog{grid-column:1/-1;margin:0 0 4px;height:6px}.sz .bar{margin:0;justify-content:flex-end;min-width:190px}
+#crumb button{border:0;padding:4px 6px;color:var(--accent)}#askc{max-height:32vh;margin-bottom:16px}
+@media(max-width:600px){.sz .bar{grid-column:1/-1;justify-content:flex-start}.sz{grid-template-columns:minmax(0,1fr) auto}}
 #gate{max-width:600px;margin:14vh auto;padding:0 20px}#gate h1{font-size:44px;margin-bottom:14px}
 @media(max-width:860px){.cols,.pane{grid-template-columns:minmax(0,1fr)}.pane>:first-child{position:static;max-height:45vh}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
@@ -117,6 +122,14 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
    <div class="bar"><input type="search" id="fq" placeholder="Filter findings" aria-label="Filter findings"><select id="fl" aria-label="Level"><option value="bad">Warnings and failures</option><option value="FAIL">Failures</option><option value="WARN">Warnings</option><option value="OK">OK</option><option value="">All</option></select><select id="fs" aria-label="When"><option value="">Now or before</option><option value="now">In the last run</option><option value="gone">No longer reported</option></select><span class="note" id="fc"></span></div>
    <div id="flist"></div></section>
 </div>
+<div data-view="fixes" hidden><section><h2>Fix common problems</h2><p class="note">Each fix shows exactly what it will run and waits for your OK.</p>
+  <div class="bar" id="fxbar" hidden><b id="fxst" role="status"></b><button class="sm" id="fxstop">Stop</button></div><div class="prog" id="fxprog" hidden><i></i></div><pre id="fxout" hidden tabindex="0" style="max-height:260px;margin-bottom:12px"></pre>
+  <div id="fxlist"></div></section></div>
+<div data-view="storage" hidden><section><h2>What's filling the drive</h2>
+  <div class="bar"><select id="sroot" aria-label="Where to look"></select><button class="go" id="sscan">Look</button><button id="sstop" hidden>Stop</button><span class="note" id="sscst" role="status"></span></div>
+  <div class="bar" id="crumb"></div><div id="slist"><p class="note">Choose a drive and press Look. A full drive can take a few minutes. Nothing is changed.</p></div></section><section id="sbigs" hidden><h2>Largest files</h2><div id="sbig"></div></section></div>
+<div data-view="startup" hidden><section><h2>Programs that start with Windows</h2><p class="note">Switching one off stops it starting by itself; you can still open it, and switch it back on here or in Task Manager. Takes effect the next time you sign in.</p>
+  <div class="bar"><input type="search" id="uq" placeholder="Filter programs" aria-label="Filter programs"><button id="ure">Look again</button><span class="note" id="ust" role="status"></span></div><div id="ulist"></div></section></div>
 <div data-view="compare" hidden><section><h2>What changed between two runs</h2>
   <div class="bar"><label>From <select id="ca"></select></label><label>to <select id="cb"></select></label><button class="go" id="cgo">Compare</button><span class="note" id="cst" role="status"></span></div><div class="view" id="cout"></div></section></div>
 <div data-view="dumps" hidden><div class="pane"><div>
@@ -135,7 +148,7 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
  </div><div><section><h2>This app</h2><div id="about"></div><div class="bar"><button id="sman">Permission settings</button></div></section></div></div></div>
 </main>
 </div>
-<dialog id="ask"><h2 id="askt"></h2><p id="askp"></p><div class="bar"><button class="go" id="asky"></button><button id="askn">Cancel</button></div></dialog>
+<dialog id="ask"><h2 id="askt"></h2><p id="askp"></p><pre id="askc" hidden tabindex="0"></pre><div class="bar"><button class="go" id="asky"></button><button id="askn">Cancel</button></div></dialog>
 <div id="msg" role="status" hidden></div>
 <style>textarea{width:100%;font:13.5px/1.5 Consolas,monospace;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--card);color:var(--ink)}summary{cursor:pointer;padding:8px 0;font-weight:500}</style>
 <script>
@@ -152,7 +165,7 @@ const base = p => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
 const pref = { get(k, d) { try { return JSON.parse(localStorage.getItem("st-" + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("st-" + k, JSON.stringify(v)); } catch {} } };
 let mt; const say = t => { const m = $("#msg"); m.textContent = t; m.hidden = false; clearTimeout(mt); mt = setTimeout(() => m.hidden = true, 5000); };
 const why = e => String(e && e.message || e);
-const ask = (t, p, y) => new Promise(ok => { const d = $("#ask"); $("#askt").textContent = t; $("#askp").textContent = p; $("#asky").textContent = y;
+const ask = (t, p, y, code) => new Promise(ok => { const d = $("#ask"); $("#askc").hidden = !code; $("#askc").textContent = code || ""; $("#askt").textContent = t; $("#askp").textContent = p; $("#asky").textContent = y;
   let yes = false; $("#asky").onclick = () => { yes = true; d.close(); }; $("#askn").onclick = () => d.close(); d.onclose = () => ok(yes); d.showModal(); });
 
 let D, P = {}, RUNS = [], RULES = [], VIEW = "home", JOB = null, VER = "", LIVE = null, HISTM = 0;
@@ -312,15 +325,16 @@ async function loadHistory() {
 }
 // Runs of the same PC and project before this one: only those are comparable.
 const peers = r => RUNS.filter(x => x.host === r.host && x.project === r.project && new Date(x.ts) < new Date(r.ts));
-const ACTIONS = [[/not elevated/i, "Run again as administrator", () => { $("#oadmin").checked = true; runDiag(); }],
+const ACTIONS = [[/component store/i, "Repair Windows files", () => fix("repair")], [/clock skew/i, "Sync the clock", () => fix("clock")], [/DNS lookup|No endpoints/i, "Clear the DNS cache", () => fix("dns")],
+  [/not elevated/i, "Run again as administrator", () => { $("#oadmin").checked = true; runDiag(); }],
   [/dump|bug-check|MEMORY\.DMP/i, "Open Crash dumps", () => show("dumps")],
   [/app crash/i, "Open Reliability Monitor", () => tool("rel")], [/disk/i, "Open Disk Management", () => tool("disk")],
   [/clock skew/i, "Open date and time settings", () => tool("time")], [/proxy/i, "Open proxy settings", () => tool("proxy")],
   [/WindowsApps python/i, "Open app aliases", () => tool("alias")], [/CPU|memory/i, "Open Task Manager", () => tool("task")],
   [/DNS|endpoint|wifi/i, "Open network settings", () => tool("net")]];
 function finding(f, extra = "") {
-  const x = fixOf(f), i = f.lv === "OK" ? -1 : ACTIONS.findIndex(a => a[0].test(f.t));
-  return `<div class="f"><span class="t ${esc(f.lv)}">${esc({FAIL: "Fail", WARN: "Warn", OK: "OK"}[f.lv] || f.lv)}</span><div>${esc(f.t)} ${extra}${x ? `<p>${esc(x)}</p>` : ""}${f.lv === "OK" ? "" : `<div class="bar">${i < 0 ? "" : `<button class="sm" data-act="${i}">${esc(ACTIONS[i][1])}</button>`}<button class="sm" data-claude="${esc(f.t)}">Ask Claude</button></div>`}</div></div>`;
+  const x = fixOf(f), acts = f.lv === "OK" ? [] : ACTIONS.map((a, i) => a[0].test(f.t) ? i : -1).filter(i => i >= 0).slice(0, 2);
+  return `<div class="f"><span class="t ${esc(f.lv)}">${esc({FAIL: "Fail", WARN: "Warn", OK: "OK"}[f.lv] || f.lv)}</span><div>${esc(f.t)} ${extra}${x ? `<p>${esc(x)}</p>` : ""}${f.lv === "OK" ? "" : `<div class="bar">${acts.map(i => `<button class="sm" data-act="${i}">${esc(ACTIONS[i][1])}</button>`).join("")}<button class="sm" data-claude="${esc(f.t)}">Ask Claude</button></div>`}</div></div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-act],[data-claude]"); if (!b) return;
   if (b.dataset.act) ACTIONS[+b.dataset.act][2](); else askClaude(b.dataset.claude); });
@@ -402,12 +416,12 @@ function drawLive(x) {
   const m = (n, p, t) => { const v = Math.max(0, Math.min(100, Math.round(p || 0))); return `<div class="m"><div><span>${esc(n)}</span><b>${esc(t || v + "%")}</b></div><div class="prog${v >= 90 ? " hot" : ""}"><i style="width:${v}%"></i></div></div>`; };
   const used = x.mt - x.mf, h = x.up || 0;
   $("#live").innerHTML = m("Processor", x.cpu) + (x.mt ? m("Memory", used / x.mt * 100, `${size(used * 1024)} of ${size(x.mt * 1024)}`) : "") + (x.disk == null ? "" : m("Disk activity", x.disk))
-    + [].concat(x.vol || []).filter(v => v.s).map(v => m("Drive " + v.d, (1 - v.f / v.s) * 100, size(+v.f) + " free")).join("")
+    + [].concat(x.vol || []).filter(v => v.s).map(v => m("Drive " + v.d, (1 - v.f / v.s) * 100, size(+v.f) + " free") + (v.f / v.s < .15 ? `<p><button class="sm" data-scan="${esc(v.d)}">See what's filling ${esc(v.d)}</button></p>` : "")).join("")
     + `<table><thead><tr><th>Busiest programs</th><th class="r">Processor</th><th class="r">Memory</th></tr></thead><tbody>${[].concat(x.top || []).map(p => `<tr><td>${esc(p.n)}${p.k > 1 ? ` <span class="note">×${esc(p.k)}</span>` : ""}</td><td class="r">${esc(p.c)}%</td><td class="r">${esc(size(+p.m))}</td></tr>`).join("")}</tbody></table>
     <p class="note">On for ${h >= 48 ? plural(Math.floor(h / 24), "day") : plural(Math.floor(h), "hour")}. Updates every few seconds.</p>`;
 }
 const TOOLS = {task: ["Task Manager", "taskmgr"], rel: ["Reliability Monitor", "perfmon /rel"], ev: ["Event Viewer", "eventvwr.msc"], dev: ["Device Manager", "devmgmt.msc"], disk: ["Disk Management", "diskmgmt.msc"], clean: ["Free up space", "ms-settings:storagesense"],
-  wu: ["Windows Update", "ms-settings:windowsupdate"], start: ["Startup apps", "ms-settings:startupapps"], net: ["Network settings", "ms-settings:network-status"], mem: ["Memory test", "mdsched"], proxy: ["Proxy settings", "ms-settings:network-proxy"], time: ["Date and time", "ms-settings:dateandtime"], alias: ["App aliases", "ms-settings:advanced-apps"]};
+  wu: ["Windows Update", "ms-settings:windowsupdate"], start: ["Startup apps", "ms-settings:startupapps"], net: ["Network settings", "ms-settings:network-status"], mem: ["Memory test", "mdsched"], proxy: ["Proxy settings", "ms-settings:network-proxy"], time: ["Date and time", "ms-settings:dateandtime"], alias: ["App aliases", "ms-settings:advanced-apps"], apps: ["Installed apps", "ms-settings:appsfeatures"]};
 const tool = k => D.childProcess.exec(`start "" ${TOOLS[k][1]}`).then(r => say(r.code ? "Windows couldn't open " + TOOLS[k][0] : "Opening " + TOOLS[k][0]), e => say(why(e)));
 
 /* ---------- reports ---------- */
@@ -465,6 +479,158 @@ function renderFindings() {
   const l = [...M.values()].filter(f => (!lv || (lv === "bad" ? RANK[f.lv] < 2 : f.lv === lv)) && (!s || f.now === (s === "now")) && f.t.toLowerCase().includes(q)).sort((a, b) => b.now - a.now || RANK[a.lv] - RANK[b.lv] || b.n - a.n);
   $("#fc").textContent = plural(l.length, "finding");
   $("#flist").innerHTML = l.slice(0, 200).map(f => finding(f, `<p>${f.now ? "In the last run" : "Last seen " + esc(day(f.last))}, ${plural(f.n, "run")} of ${RUNS.length}, first ${esc(day(f.first))}</p>`)).join("") || '<p class="note">Nothing matches.</p>';
+}
+
+/* ---------- fixes: fixed commands only, shown in full before they run ---------- */
+// Files in %TEMP% older than two days. Links are never followed, and the crash-file symbol cache is kept.
+const TEMP = go => `$go=$${go}; $t=$env:TEMP; $old=(Get-Date).AddDays(-2); $n=0; $b=0
+if((Split-Path $t -Leaf) -notin 'Temp','tmp'){ throw "The temporary folder is $t, which doesn't look like one. Nothing was deleted." }
+$todo=New-Object Collections.Generic.Stack[string]; $todo.Push($t); $dirs=New-Object Collections.Generic.List[string]
+while($todo.Count){ $d=$todo.Pop()
+ foreach($e in @(Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)){
+  if($e.Attributes -band [IO.FileAttributes]::ReparsePoint){ continue }
+  if($e.PSIsContainer){ if($e.Name -ne 'SymbolCache'){ $todo.Push($e.FullName); if($e.LastWriteTime -lt $old){ $dirs.Add($e.FullName) } }; continue }
+  if($e.LastWriteTime -ge $old){ continue }
+  $len=$e.Length
+  if($go){ try{ Remove-Item -LiteralPath $e.FullName -Force -ErrorAction Stop }catch{ continue } }
+  $n++; $b+=$len } }
+if($go){ for($i=$dirs.Count-1;$i -ge 0;$i--){ try{ [IO.Directory]::Delete($dirs[$i]) }catch{} } }   # only succeeds on empty folders
+"TOTAL|$n|$b"`;
+const FIXES = [
+  {id: "repair", t: "Repair Windows system files", admin: true, re: /component store/i, d: "For crashes, features that won't open and failed updates. Downloads good copies from Windows Update, then checks every system file. Takes 10 to 30 minutes.",
+    ps: `dism.exe /Online /Cleanup-Image /RestoreHealth\nif($LASTEXITCODE -notin 0,3010){ throw "DISM stopped with code $LASTEXITCODE." }\nsfc.exe /scannow\nif($LASTEXITCODE -ne 0){ throw "The file check ended with code $LASTEXITCODE. See the lines above." }`, ok: "Finished. The lines below say whether anything was repaired. Restart the PC if it was."},
+  {id: "dns", t: "Clear the DNS cache", re: /DNS lookup|No endpoints/i, d: "For one or two websites that won't open. Quick and harmless.", ps: `ipconfig.exe /flushdns\nif($LASTEXITCODE -ne 0){ throw "ipconfig ended with code $LASTEXITCODE." }`, ok: "Cleared."},
+  {id: "net", t: "Reset the network", admin: true, d: "For a connection that stays broken. Puts Windows networking back to its defaults: a fixed IP address is lost, and VPN software may need setting up again. Needs a restart.",
+    ps: `netsh.exe winsock reset\nif($LASTEXITCODE -ne 0){ throw "The Winsock reset failed with code $LASTEXITCODE." }\nnetsh.exe int ip reset   # reports one "Access is denied" on many healthy PCs\nipconfig.exe /flushdns`, ok: "Done. Restart the PC to finish."},
+  {id: "clock", t: "Sync the clock", admin: true, re: /clock skew/i, d: "For security warnings on websites and sign-ins that fail because the time is wrong.", ps: `Start-Service w32time -ErrorAction Stop\nw32tm.exe /resync /force\nif($LASTEXITCODE -ne 0){ throw "Windows couldn't reach its time server." }`, ok: "The clock is in step."},
+  {id: "temp", t: "Clear temporary files", d: "Deletes files in your temporary folder that are more than two days old. Files in use are skipped. They don't go to the Recycle Bin.", ps: TEMP("true"), measure: TEMP("false")},
+  {id: "bin", t: "Empty the Recycle Bin", d: "Deletes everything in it, on all drives, for good.", ps: "Clear-RecycleBin -Force -ErrorAction Stop", ok: "The Recycle Bin is empty."}];
+function renderFixes() { const bad = (RUNS[0]?.f || []).filter(f => RANK[f.lv] < 2);
+  $("#fxlist").innerHTML = FIXES.map(x => ({x, s: x.re && bad.some(f => x.re.test(f.t))})).sort((a, b) => b.s - a.s).map(({x, s}) => `<div class="sz"><span><b style="text-align:left">${esc(x.t)}</b> ${s ? '<span class="n">suggested by your last run</span>' : ""}<br><span class="note">${esc(x.d)}${x.admin ? " Windows asks for permission." : ""}</span></span><span></span><div class="bar"><button data-fix="${x.id}" ${JOB ? "disabled" : ""}>${x.id === "temp" || x.id === "bin" ? "Clear" : "Fix"}…</button></div></div>`).join(""); }
+const total = l => { const m = l.join("\n").match(/^TOTAL\|(\d+)\|(\d+)/m); return m ? {n: +m[1], b: +m[2]} : null; };
+async function fix(id) {
+  if (JOB) return say("Something is still running."); const x = FIXES.find(x => x.id === id); show("fixes");
+  const bar = $("#fxbar"), st = $("#fxst"), out = $("#fxout"), pr = $("#fxprog"), stop = $("#fxstop"); let info = x.d, lines = [], mine = null;
+  const run = (body, admin) => { mine = JOB = ps(body, {admin, strict: true, onLine: l => { l = l.replace(/\0/g, "").trim(); if (!l) return;   // sfc writes UTF-16
+    const m = l.match(/(\d+(?:\.\d+)?)\s*%/); if (m && l.length < 90) { pr.hidden = false; pr.firstChild.style.width = Math.min(100, m[1]) + "%"; return; }
+    lines.push(l); if (!l.startsWith("TOTAL|")) { out.hidden = false; out.append(l + "\n"); out.scrollTop = out.scrollHeight; } }}); renderFixes(); return JOB.done; };
+  const reset = t => { bar.hidden = false; st.textContent = t; out.textContent = ""; out.hidden = pr.hidden = true; pr.firstChild.style.width = "0"; lines = []; };
+  try {
+    if (x.measure) { reset("Measuring…"); stop.hidden = false; if (await run(x.measure)) throw new Error(lines.pop() || "Couldn't measure it."); JOB = null; const m = total(lines);
+      if (!m?.n) { st.textContent = "There is nothing old enough to clear."; stop.hidden = true; return renderFixes(); } info = `${plural(m.n, "file")}, ${size(m.b)}. ` + info; }
+    renderFixes(); if (!await ask(x.t + "?", info, "Run it", x.ps)) { bar.hidden = true; return; }
+    if (JOB) return say("Something is still running.");
+    reset(x.t + ": running…"); stop.hidden = !!x.admin;
+    if (await run(x.ps, x.admin)) throw new Error(lines[lines.length - 1] || "It stopped with an error.");
+    const m = total(lines); st.textContent = m ? `Cleared ${plural(m.n, "file")}, ${size(m.b)}.` : x.ok;
+  } catch (e) { st.textContent = "Not finished: " + why(e); }
+  finally { if (JOB === mine) JOB = null; if (!JOB) stop.hidden = pr.hidden = true; renderFixes(); }
+}
+
+/* ---------- storage ---------- */
+let SJOB = null, TREE = null, AT = 0;
+async function loadDrives() { const s = $("#sroot"); if (s.options.length) return;
+  let d = []; try { d = [].concat(await psJson("ConvertTo-Json -Compress -InputObject @([IO.DriveInfo]::GetDrives()|Where-Object{$_.DriveType -eq 'Fixed' -and $_.IsReady}|ForEach-Object{@{p=$_.Name;f=$_.AvailableFreeSpace}})") || []); } catch (e) { say(why(e)); }
+  if (!s.options.length) s.innerHTML = [...d.map(x => [x.p, `Drive ${x.p.replace(/\\$/, "")} (${size(+x.f)} free)`]), [win(P.home), "Only my own files"]].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+const MINSZ = 25 * 1048576;
+/* Walks the folders once. Links are skipped so nothing is counted twice, and online-only cloud files count as zero
+   because they take no space. Prints folders and files of 25 MB or more; the rest is shown as one line. */
+const WALK = root => `$P=New-Object Collections.Generic.List[string]; $U=New-Object Collections.Generic.List[int]; $S=New-Object Collections.Generic.List[long]
+$P.Add(${lit(root)}); $U.Add(-1); $S.Add(0); $q=New-Object Collections.Generic.Stack[int]; $q.Push(0); $no=0; $n=0; $next=[DateTime]::UtcNow
+while($q.Count){ $i=$q.Pop(); $own=[long]0
+ try{ foreach($e in ([IO.DirectoryInfo]$P[$i]).EnumerateFileSystemInfos()){ $a=[int]$e.Attributes
+  if($a -band 16){ if(($a -band 1024) -and (Get-Item -LiteralPath $e.FullName -Force -ErrorAction SilentlyContinue).LinkType){ continue }
+   $P.Add($e.FullName); $U.Add($i); $S.Add(0); $q.Push($P.Count-1) }
+  elseif(-not ($a -band 0x401000)){ $n++; $l=$e.Length; $own+=$l; if($l -ge ${MINSZ}){ "F|$i|$l|$($e.LastWriteTime.ToString('s'))|$($e.Name)" } } } }catch{ $no++ }
+ $S[$i]=$own
+ if([DateTime]::UtcNow -gt $next){ $next=[DateTime]::UtcNow.AddSeconds(1); "P|$n|$($P[$i])" } }
+for($i=$P.Count-1;$i -gt 0;$i--){ $S[$U[$i]]+=$S[$i] }
+for($i=0;$i -lt $P.Count;$i++){ if($i -eq 0 -or $S[$i] -ge ${MINSZ}){ "D|$i|$($U[$i])|$($S[$i])|$(if($i){[IO.Path]::GetFileName($P[$i])}else{$P[0]})" } }
+"E|$n|$no"`;
+async function scan() {
+  if (SJOB) return; const root = $("#sroot").value; if (!root) return; const st = $("#sscst"), T = {d: new Map(), f: [], root}; let end = null;
+  $("#sscan").disabled = true; $("#sstop").hidden = false; st.textContent = "Looking…";
+  SJOB = ps(WALK(root), {strict: true, onLine: l => { const [k, ...a] = l.split("|");
+    if (k === "P") st.textContent = `${(+a[0]).toLocaleString()} files so far, in ${a[1].slice(0, 70)}`;
+    else if (k === "F") T.f.push({u: +a[0], s: +a[1], m: a[2], n: a.slice(3).join("|")});
+    else if (k === "D") T.d.set(+a[0], {i: +a[0], u: +a[1], s: +a[2], n: a.slice(3).join("|")}); else if (k === "E") end = a; }});
+  try { await SJOB.done; if (!end) throw new Error("The look didn't finish."); T.f.sort((a, b) => b.s - a.s); TREE = T; AT = 0; renderStorage();
+    st.textContent = `${(+end[0]).toLocaleString()} files, ${size(T.d.get(0).s)}.` + (+end[1] ? ` ${plural(+end[1], "folder")} couldn't be read and ${+end[1] === 1 ? "is" : "are"} not counted.` : ""); }
+  catch (e) { st.textContent = why(e); }
+  SJOB = null; $("#sscan").disabled = false; $("#sstop").hidden = true;
+}
+const pathOf = i => { const d = TREE.d.get(i); return d.u < 0 ? d.n.replace(/\\/g, "/") : pathOf(d.u).replace(/\/$/, "") + "/" + d.n; };
+// Only a person's own files can be deleted from here. Windows, programs, app data and the standard folders cannot.
+function locked(p) { const l = p.toLowerCase().replace(/\/+$/, ""), h = P.home.toLowerCase(), rel = l.replace(/^[a-z]:/, "");
+  if (!rel || !rel.slice(1)) return "part of Windows"; if (/^\/(windows|recovery|boot|efi|perflogs|\$[^/]*|system volume information|windowsapps|(pagefile|hiberfil|swapfile)\.sys)(\/|$)/.test(rel)) return "part of Windows";
+  if (/^\/(program files( \(x86\))?|programdata)(\/|$)/.test(rel)) return "a program";
+  if (l === h || h.startsWith(l + "/")) return "a Windows folder";
+  if (l.startsWith(h + "/")) { const r = l.slice(h.length + 1); return /^(appdata|ntuser[^/]*)(\/|$)/.test(r) ? "app data" : /^(desktop|documents|downloads|pictures|music|videos|onedrive[^/]*|onedrive[^/]*\/(desktop|documents|pictures))$/.test(r) ? "a Windows folder" : ""; }
+  return /^\/users(\/|$)/.test(rel) ? "someone else's" : ""; }
+function renderStorage() {
+  const T = TREE, me = T.d.get(AT) || T.d.get(AT = 0), way = []; for (let d = me; d; d = T.d.get(d.u)) way.unshift(d);
+  $("#crumb").innerHTML = way.map(d => `<button class="sm" data-at="${d.i}">${esc(d.n)}</button>`).join('<span class="note">›</span>');
+  const kids = [...[...T.d.values()].filter(d => d.u === me.i && d.i).map(d => ({s: d.s, n: d.n, d})), ...T.f.filter(f => f.u === me.i).map(f => ({s: f.s, n: f.n, f}))].sort((a, b) => b.s - a.s), rest = me.s - kids.reduce((a, k) => a + k.s, 0);
+  const row = (k, whole, full) => { const p = k.d ? pathOf(k.d.i) : pathOf(k.f.u).replace(/\/$/, "") + "/" + k.n, no = locked(p), w = whole ? k.s / whole * 100 : 0;
+    return `<div class="sz">${k.d ? `<button data-at="${k.d.i}">${esc(k.n)}</button>` : `<span>${esc(k.n)}<br><span class="note">${full ? esc(win(pathOf(k.f.u))) + ", " : ""}changed ${esc(day(k.f.m))}</span></span>`}<b>${size(k.s)}</b><div class="bar"><button class="sm" data-show="${esc(p)}">Show</button>${no === "a program" ? '<button class="sm" data-apps>Uninstall…</button>' : no ? `<span class="note">${no}</span>` : `<button class="sm" data-del="${esc(p)}">Delete…</button>`}</div>${full ? "" : `<div class="prog"><i style="width:${w}%"></i></div>`}</div>`; };
+  $("#slist").innerHTML = kids.map(k => row(k, me.s)).join("") + (rest > 0 ? `<p class="note" style="margin-top:10px">${kids.length ? "Everything else here" : "Only items under 25 MB here"}: ${size(rest)}</p>` : "") || '<p class="note">This folder is empty.</p>';
+  $("#sbigs").hidden = AT !== 0 || !T.f.length; $("#sbig").innerHTML = T.f.slice(0, 40).map(f => row({s: f.s, n: f.n, f}, 0, true)).join("");
+}
+document.addEventListener("click", async e => { const b = e.target.closest("[data-at],[data-show],[data-del],[data-apps]"); if (!b) return; const x = b.dataset;
+  if (x.at != null) { AT = +x.at; renderStorage(); } else if (x.apps != null) tool("apps"); else if (x.show) D.shell.showItemInFolder(win(x.show)).catch(e => say(why(e)));
+  else if (x.del && !locked(x.del)) { const p = x.del, T = TREE, dir = [...T.d.values()].find(d => pathOf(d.i) === p), f = T.f.find(f => pathOf(f.u).replace(/\/$/, "") + "/" + f.n === p), it = dir || f; if (!it) return;
+    const cloud = /\/onedrive|\/google drive|\/dropbox/i.test(p) ? " It is in a cloud folder, so it also disappears from your other devices." : "";
+    if (!await ask(dir ? "Delete this folder and everything in it?" : "Delete this file?", `${size(it.s)} goes to the Recycle Bin. The space is freed when you empty the bin.${cloud}`, "Move to Recycle Bin", win(p))) return;
+    try { await D.shell.trashItem(win(p)); } catch (err) { return say("Couldn't delete it: " + why(err)); }
+    if (T !== TREE) return;
+    for (let u = it.u; u >= 0; u = T.d.get(u).u) T.d.get(u).s -= it.s;
+    if (dir) { const under = i => { for (; i >= 0; i = T.d.get(i).u) if (i === dir.i) return true; return false; }; T.f = T.f.filter(f => !under(f.u)); for (const i of [...T.d.keys()].filter(under)) T.d.delete(i); } else T.f = T.f.filter(x => x !== f);
+    renderStorage(); say("Moved to the Recycle Bin."); } });
+
+/* ---------- startup: the same on/off records Task Manager keeps, so both always agree ---------- */
+let UPS = null;
+const RUNK = "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", OKK = "\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\";
+const STORE = "HKCU:\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\SystemAppData";
+const LOCS = { user: ["HKCU:" + RUNK, "HKCU:" + OKK + "Run"], pc: ["HKLM:" + RUNK, "HKLM:" + OKK + "Run"], pc32: ["HKLM:" + RUNK.replace("\\Software", "\\Software\\WOW6432Node"), "HKLM:" + OKK + "Run32"], ufold: ["Startup", "HKCU:" + OKK + "StartupFolder"], pfold: ["CommonStartup", "HKLM:" + OKK + "StartupFolder"] };
+const LISTUP = `$ErrorActionPreference='SilentlyContinue'; $out=New-Object Collections.ArrayList
+function OnOff($key,$name){ $k=Get-Item -LiteralPath $key; $v=if($k){$k.GetValue($name)}; -not ($v -and ($v[0] -band 1)) }
+function Add($loc,$name,$cmd,$on){ $x=if($cmd -match '^\\s*"([^"]+)"'){$Matches[1]}elseif($cmd -match '^\\s*(.+?\\.(exe|bat|cmd|vbs|ps1))(\\s|$)'){$Matches[1]}else{$cmd}
+ $f=if($x){Get-Item -LiteralPath $x -Force}; if(-not $f -and $x -and $x -notmatch '[\\\\/]'){ $f=Get-Item -LiteralPath (Get-Command $x -CommandType Application | Select-Object -First 1).Source }
+ [void]$out.Add(@{loc=$loc;name=$name;cmd=[string]$cmd;on=[bool]$on;by=[string]$f.VersionInfo.CompanyName;desc=[string]$f.VersionInfo.FileDescription;gone=[bool]($x -match '^[A-Za-z]:\\\\' -and -not $f)}) }
+${["user", "pc", "pc32"].map(l => `$k=Get-Item -LiteralPath ${lit(LOCS[l][0])}; if($k){ foreach($n in $k.GetValueNames()){ if($n){ Add '${l}' $n $k.GetValue($n) (OnOff ${lit(LOCS[l][1])} $n) } } }`).join("\n")}
+$sh=New-Object -ComObject WScript.Shell
+${["ufold", "pfold"].map(l => `foreach($f in Get-ChildItem -LiteralPath ([Environment]::GetFolderPath('${LOCS[l][0]}')) -File){ if($f.Name -ne 'desktop.ini'){ $c=$f.FullName; if($f.Extension -eq '.lnk'){ $c=$sh.CreateShortcut($f.FullName).TargetPath; if(-not $c){$c=$f.FullName} }; Add '${l}' $f.Name "\`"$c\`"" (OnOff ${lit(LOCS[l][1])} $f.Name) } }`).join("\n")}
+$pk=@{}; Get-AppxPackage | ForEach-Object { $pk[$_.PackageFamilyName]=$_ }
+foreach($p in Get-ChildItem -LiteralPath ${lit(STORE)}){ $a=$pk[$p.PSChildName]; if($a){ foreach($t in Get-ChildItem -LiteralPath $p.PSPath){ $s=$t.GetValue('State'); if($null -ne $s){
+ [void]$out.Add(@{loc='store';name="$($p.PSChildName)\\$($t.PSChildName)";cmd='';on=($s -in 2,4);fixed=($s -in 3,4);by='';desc=($a.Name -replace '^[^.]+\\.','');gone=$false}) } } } }
+ConvertTo-Json -Compress -Depth 3 -InputObject @($out)`;
+async function loadStartup() {
+  $("#ure").disabled = true; $("#ust").textContent = "Reading…";
+  // Not strict: one entry that can't be read must not hide the rest.
+  try { UPS = [].concat(await psJson(LISTUP, {strict: false}) || []).map(u => ({...u, title: u.desc || u.name.replace(/\.(lnk|exe|url)$/i, "")})).sort((a, b) => b.on - a.on || a.title.localeCompare(b.title)); }
+  catch (e) { say("Couldn't read the startup list: " + why(e)); UPS ||= []; }
+  $("#ure").disabled = false; renderStartup();
+}
+const shared = u => u.loc.startsWith("p");
+function renderStartup() {
+  const q = $("#uq").value.toLowerCase(), l = (UPS || []).filter(u => [u.title, u.name, u.by, u.cmd].join(" ").toLowerCase().includes(q));
+  $("#ust").textContent = `${(UPS || []).filter(u => u.on).length} on, ${(UPS || []).filter(u => !u.on).length} off`;
+  $("#ulist").innerHTML = l.map(u => `<div class="f"><input type="checkbox" role="switch" data-u="${UPS.indexOf(u)}" ${u.on ? "checked" : ""} ${u.fixed ? "disabled" : ""} aria-label="Start ${esc(u.title)} with Windows"><div>${esc(u.title)} ${u.gone ? '<span class="n">program not found</span>' : ""}<p>${esc([u.by, u.loc === "store" ? "Store app" : shared(u) ? "for everyone on this PC; Windows asks for permission" : "", u.fixed ? "set by your organization" : ""].filter(Boolean).join(", "))}</p>${u.cmd ? `<p style="font-size:13px">${esc(u.cmd)}</p>` : ""}</div></div>`).join("") || `<p class="note">${q ? "Nothing matches." : "Nothing starts with Windows."}</p>`;
+  all("#ulist [data-u]").forEach(b => b.onchange = () => flip(UPS[b.dataset.u], b.checked));
+}
+let FLIP = false;
+async function flip(u, on) {
+  if (FLIP) { renderStartup(); return say("One change at a time."); } FLIP = true; all("#ulist input").forEach(i => i.disabled = true);
+  try {
+    if (!on && /security|defender|antivirus|firewall|malware/i.test(u.title + u.name + u.cmd) && !await ask("Switch off a security program?", u.title + " looks like part of this PC's protection.", "Switch it off")) return;
+    $("#ust").textContent = "Saving…";
+    // First byte even = on, odd = off, then the time it was switched off. The key is only created when missing: New-Item -Force would empty it.
+    const body = u.loc === "store" ? `Set-ItemProperty -LiteralPath ${lit(STORE + "\\" + u.name)} -Name State -Type DWord -Value ${on ? 2 : 1} -ErrorAction Stop`
+      : `$k=${lit(LOCS[u.loc][1])}; if(-not (Test-Path -LiteralPath $k)){ $null=New-Item -Path $k -Force -ErrorAction Stop }
+$v=[byte[]](${on ? "2" : "3"},0,0,0)+${on ? "[byte[]](0,0,0,0,0,0,0,0)" : "[BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc())"}
+$null=New-ItemProperty -LiteralPath $k -Name ${lit(u.name)} -PropertyType Binary -Value ([byte[]]$v) -Force -ErrorAction Stop`;
+    await psText(body, {admin: shared(u)}); say(`${u.title} ${on ? "will start" : "won't start"} with Windows.`); await loadStartup();
+  } catch (e) { say("Couldn't change it: " + why(e)); } finally { FLIP = false; renderStartup(); }
 }
 
 /* ---------- compare ---------- */
@@ -573,9 +739,9 @@ function about() { $("#about").innerHTML = `<p>Diagnostic engine version ${esc(V
   <table><tbody>${[["Reports", P.root], ["Run history", P.hist], ["Scripts", P.diag]].map(([a, b]) => `<tr><th>${a}</th><td>${esc(win(b))}</td></tr>`).join("")}</tbody></table>`; }
 
 /* ---------- tabs, search, events ---------- */
-const TABS = {home: "Home", reports: "Reports", findings: "Findings", compare: "Compare", dumps: "Crash dumps", plugins: "Plugins", settings: "Settings"};
+const TABS = {home: "Home", reports: "Reports", findings: "Findings", fixes: "Fixes", storage: "Storage", startup: "Startup", compare: "Compare", dumps: "Crash dumps", plugins: "Plugins", settings: "Settings"};
 function show(v) { VIEW = v; all("[data-view]").forEach(e => e.hidden = e.dataset.view !== v); all("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.go === v));
-  if (v === "reports") renderReports(); if (v === "plugins") loadPlugins(); live(); window.scrollTo(0, 0); }
+  if (v === "reports") renderReports(); if (v === "plugins") loadPlugins(); if (v === "fixes") renderFixes(); if (v === "storage") loadDrives(); if (v === "startup" && !UPS) loadStartup(); live(); window.scrollTo(0, 0); }
 function search() {
   const q = $("#q").value.trim().toLowerCase(), h = $("#hits"), hit = []; if (!q) return h.hidden = true;
   const add = (t, s, go) => { if ((t + " " + s).toLowerCase().includes(q)) hit.push({t, s, go}); };
@@ -583,13 +749,15 @@ function search() {
   for (const r of RUNS) add(day(r.ts), "Report", () => { CUR = r.ts; show("reports"); });
   for (const d of DUMPS || []) add(d.name, "Crash file, " + d.kind, () => { show("dumps"); analyze(d.path); });
   for (const k in TOOLS) add(TOOLS[k][0], "Windows tool", () => tool(k));
+  for (const x of FIXES) add(x.t, "Fix", () => fix(x.id));
+  for (const u of UPS || []) add(u.title, "Starts with Windows", () => { $("#uq").value = u.title; show("startup"); renderStartup(); });
   for (const k in TABS) add(TABS[k], "Tab", () => show(k));
   h.innerHTML = hit.slice(0, 25).map((x, i) => `<button class="row" data-h="${i}">${esc(x.t)}<small>${esc(x.s)}</small></button>`).join("") || '<p class="note" style="padding:8px;margin:0">Nothing found.</p>'; h.hidden = false;
   all("#hits [data-h]").forEach(b => b.onclick = () => { h.hidden = true; $("#q").value = ""; hit[b.dataset.h].go(); });
 }
 function bind() {
   $("#tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" data-go="${k}">${v}</button>`).join("");
-  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); if (!e.target.closest(".find")) $("#hits").hidden = true; });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"), sc = e.target.closest("[data-scan]"); if (b) show(b.dataset.go); if (sc) { show("storage"); loadDrives().then(() => { const o = [...$("#sroot").options].find(o => o.value.startsWith(sc.dataset.scan)); if (o) { $("#sroot").value = o.value; scan(); } }); } if (!e.target.closest(".find")) $("#hits").hidden = true; });
   $("#tools").innerHTML = Object.entries(TOOLS).slice(0, 10).map(([k, v]) => `<button class="sm" data-tool="${k}">${v[0]}</button>`).join(""); all("[data-tool]").forEach(b => b.onclick = () => tool(b.dataset.tool));
   $("#rlist").onclick = e => { const b = e.target.closest("[data-r]"); if (b) openRun(RUNS[b.dataset.r]); };
   $("#sday").innerHTML = DAYS.map(d => `<option${d === "Sunday" ? " selected" : ""}>${d}</option>`).join("");
@@ -599,6 +767,8 @@ function bind() {
   $("#hits").onkeydown = e => { const b = document.activeElement, n = {ArrowDown: b.nextElementSibling, ArrowUp: b.previousElementSibling || $("#q")}[e.key]; if (n) { e.preventDefault(); n.focus(); } if (e.key === "Escape") { $("#hits").hidden = true; $("#q").focus(); } };
   document.addEventListener("keydown", e => { if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); $("#q").select(); } });
   $("#fq").oninput = $("#fl").onchange = $("#fs").onchange = renderFindings;
+  $("#fxstop").onclick = () => JOB?.stop(); $("#fxlist").onclick = e => { const b = e.target.closest("[data-fix]"); if (b) fix(b.dataset.fix); };
+  $("#sscan").onclick = scan; $("#sstop").onclick = () => SJOB?.stop(); $("#ure").onclick = loadStartup; $("#uq").oninput = renderStartup;
   $("#pfile").onchange = e => addPlugin(e.target.files[0]); $("#pdir").onclick = () => D.shell.openPath(win(P.diag + "/plugins")).catch(e => say(why(e)));
   $("#sset").onclick = () => setSchedule(true); $("#srem").onclick = () => setSchedule(false); $("#xsave").onclick = saveFolders; $("#sman").onclick = () => D.permissions.manage().catch(e => say(why(e)));
 }

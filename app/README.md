@@ -9,6 +9,9 @@ from the Claude desktop app with **Install as app**. No build step, no .NET.
 | **Home** | Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
 | **Reports** | Every run, its findings, and each collected file readable in the app (CSV files as filterable tables) |
 | **Findings** | Every finding across all runs, with a chart by run |
+| **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
+| **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names |
+| **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
 | **Compare** | New and cleared problems, plus driver, update, service and startup changes |
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
 | **Plugins** | Add, view, switch on or off, delete |

@@ -12,7 +12,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   page installed from the Claude desktop app. Live progress while a
   diagnostic runs, live system use, findings tracked across runs with a fix
   and an action for each, in-app reports and files, compare, crash dumps,
-  plugins and the weekly run. Shares its engine, history and settings with
+  plugins and the weekly run. Fixes tab (repair Windows files, network,
+  clock, temporary files), Storage tab (what fills a drive) and Startup
+  tab (programs that start with Windows). Shares its engine, history and settings with
   the `.exe`.
 
 ## [1.6.0] - 2026-12-24
