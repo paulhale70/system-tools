@@ -4,9 +4,11 @@ The interactive desktop app, built the same way as the Family History app:
 one page (`index.html`), published as a private Claude artifact and installed
 from the Claude desktop app with **Install as app**. No build step, no .NET.
 
-| Tab | What it does |
+The pages sit under five sections: Home, Health, Fix, Reports and Settings.
+
+| Page | What it does |
 | --- | --- |
-| **Home** | Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
+| **Home** | One overall status with the most useful next step. Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
 | **Reports** | Every run, its findings, and each collected file readable in the app (CSV files as filterable tables) |
 | **Findings** | Every finding across all runs, with a chart by run |
 | **Timeline** | App crashes, blue screens, Windows updates, drivers and installs over 90 days, with a clue when crashes began right after a change |
@@ -14,11 +16,18 @@ from the Claude desktop app with **Install as app**. No build step, no .NET.
 | **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
 | **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names |
 | **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
+| **Security** | Antivirus, firewall, encryption, Windows updates, administrator accounts and permission prompts. What Windows doesn't report is shown as unknown, not as a problem |
+| **Backups** | File History, OneDrive folder backup and a few well-known backup programs, plus a button for backups you make yourself |
+| **App updates** | Newer versions of installed programs, through winget. Shows the commands and waits for an OK |
+| **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card |
+| **Internet** | Checks Wi-Fi, router, provider, website lookup and web pages in order, and says where it breaks |
+| **Changes** | What the app changed, kept in `%LOCALAPPDATA%\SystemTools\changes.json`. Startup switches and deleted items can be undone. The two bigger fixes offer a restore point first |
 | **Compare** | New and cleared problems, plus driver, update, service and startup changes |
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
 | **Bug report** | Your description plus system details, findings, a crash explanation and chosen files, with personal details hidden. Copy it, save a zip, or open a prefilled GitHub issue. Dump files are never included |
 | **Plugins** | Add, view, switch on or off, delete |
-| **Settings** | Weekly run, extra crash file and symbol folders |
+| **Settings** | Weekly run, alerts, extra crash file and symbol folders |
+| **Self-test** | Tries each part of the app on this PC and gives a pass/fail list to copy, with personal details hidden |
 
 Ctrl+K searches findings, runs, crash files and Windows tools.
 

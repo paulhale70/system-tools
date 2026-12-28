@@ -18,7 +18,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   a prefilled GitHub issue with personal details hidden. Timeline tab
   (crashes beside updates and drivers), Hardware tab (drive wear, battery,
   memory), a tray icon with alerts, reports opened from other PCs' zips, and
-  a plain-words explanation from Claude on request. Shares its engine, history and settings with
+  a plain-words explanation from Claude on request. Pages grouped into five
+  sections with one overall status on Home. Security, backup, internet and
+  "why is it slow" checks, app updates through winget, a list of changes
+  with undo, and a self-test. Shares its engine, history and settings with
   the `.exe`.
 
 ## [1.6.0] - 2026-12-24
