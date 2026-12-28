@@ -590,9 +590,14 @@ async function openZip(file) {
 
 /* ---------- timeline: event values, never message text, so it works in any Windows language ---------- */
 let TL = null, TLB = false;
-const EVENTS = `$ErrorActionPreference='SilentlyContinue'; $since=(Get-Date).AddDays(-90); $out=New-Object Collections.ArrayList
+const EVENTS = `$ErrorActionPreference='SilentlyContinue'; $since=(Get-Date).AddDays(-90); $out=New-Object Collections.ArrayList; $sw=[Diagnostics.Stopwatch]::StartNew()
 function Put($t,$k,$n,$d){ if($t -and $n){ [void]$out.Add(@{t=([DateTime]$t).ToString('o');k=$k;n=[string]$n;d=[string]$d}) } }
-function Ev($log,$prov,$id){ Get-WinEvent -FilterHashtable @{LogName=$log;ProviderName=$prov;Id=$id;StartTime=$since} -MaxEvents 5000 -ErrorAction SilentlyContinue }
+# Read directly: Get-WinEvent also builds every event's message text, which can take minutes and isn't used here.
+function Ev($log,$prov,$id){ $l=New-Object Collections.ArrayList; $rd=$null
+ try{ $q=New-Object Diagnostics.Eventing.Reader.EventLogQuery($log,[Diagnostics.Eventing.Reader.PathType]::LogName,"*[System[Provider[@Name='$prov'] and (EventID=$id) and TimeCreated[timediff(@SystemTime) <= 7776000000]]]")
+  $q.ReverseDirection=$true; $rd=New-Object Diagnostics.Eventing.Reader.EventLogReader($q)
+  while($l.Count -lt 5000){ $e=$rd.ReadEvent(); if($null -eq $e){ break }; [void]$l.Add($e) }; return $l.ToArray() }catch{}finally{ if($rd){ $rd.Dispose() } }
+ Get-WinEvent -FilterHashtable @{LogName=$log;ProviderName=$prov;Id=$id;StartTime=$since} -MaxEvents 5000 -ErrorAction SilentlyContinue }
 function Val($e,$i){ if(@($e.Properties).Count -gt $i){ [string]@($e.Properties)[$i].Value } }
 foreach($e in @(Ev 'Application' 'Application Error' 1000)){ Put $e.TimeCreated 'crash' (Val $e 0) "in $(Val $e 3)" }
 foreach($e in @(Ev 'Application' 'Application Hang' 1002)){ Put $e.TimeCreated 'hang' (Val $e 0) '' }
@@ -602,11 +607,11 @@ foreach($e in @(Ev 'System' 'Microsoft-Windows-Kernel-Power' 41)){ $c=[long](Val
 foreach($e in @(Ev 'System' 'Microsoft-Windows-WindowsUpdateClient' 19)){ Put $e.TimeCreated 'update' (Val $e 0) '' }
 foreach($e in @(Ev 'System' 'Microsoft-Windows-WindowsUpdateClient' 20)){ Put $e.TimeCreated 'upfail' (Val $e 1) '' }
 foreach($e in @(Ev 'Application' 'MsiInstaller' 1033)){ if((Val $e 3) -eq '0'){ Put $e.TimeCreated 'app' (Val $e 0) (Val $e 1) } }
-foreach($d in @(Get-PnpDevice -Class Display,Net,MEDIA,Bluetooth,HDC,SCSIAdapter -PresentOnly)){ $p=@{}
- foreach($x in @(Get-PnpDeviceProperty -InstanceId $d.InstanceId -KeyName DEVPKEY_Device_InstallDate,DEVPKEY_Device_DriverVersion)){ $p[$x.KeyName]=$x.Data }
- $t=$p['DEVPKEY_Device_InstallDate']; if($t -and $t -gt $since){ Put $t 'driver' $d.FriendlyName $p['DEVPKEY_Device_DriverVersion'] } }
+$logMs=$sw.ElapsedMilliseconds; $dev=@{}; foreach($d in @(Get-PnpDevice -Class Display,Net,MEDIA,Bluetooth,HDC,SCSIAdapter -PresentOnly)){ $dev[[string]$d.InstanceId]=@{n=$d.FriendlyName} }
+if($dev.Count){ foreach($x in @(Get-PnpDeviceProperty -InstanceId ([string[]]@($dev.Keys)) -KeyName DEVPKEY_Device_InstallDate,DEVPKEY_Device_DriverVersion)){ $p=$dev[[string]$x.InstanceId]; if($p){ $p[[string]$x.KeyName]=$x.Data } } }
+foreach($p in $dev.Values){ $t=$p['DEVPKEY_Device_InstallDate']; if($t -and $t -gt $since){ Put $t 'driver' $p.n $p['DEVPKEY_Device_DriverVersion'] } }
 $old=(Get-WinEvent -LogName Application -Oldest -MaxEvents 1).TimeCreated; if(-not $old -or $old -lt $since){ $old=$since }
-ConvertTo-Json -Compress -Depth 4 -InputObject @{from=$old.ToString('o');ev=@($out)}`;
+ConvertTo-Json -Compress -Depth 4 -InputObject @{from=$old.ToString('o');ev=@($out);log=$logMs;dev=$sw.ElapsedMilliseconds-$logMs}`;
 const KIND = {crash: "Crashed", hang: "Stopped responding", net: "Crashed", blue: "Blue screen", blue41: "Blue screen", power: "Lost power or froze", update: "Windows update", upfail: "Update failed", app: "Installed", driver: "Driver"};
 const isCrash = e => ["crash", "hang", "net", "blue", "blue41", "power"].includes(e.k), isChange = e => ["update", "app", "driver"].includes(e.k);
 async function driverChanges() {   // versions that differ between two saved runs, for drivers replaced more than once
@@ -781,8 +786,7 @@ $pend=$null; $q=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSea
 $last=(New-Object -ComObject Microsoft.Update.AutoUpdate).Results.LastInstallationSuccessDate
 $adm=@(foreach($m in Get-LocalGroupMember -SID 'S-1-5-32-544'){ $u=Get-LocalUser -SID $m.SID; @{n=[string]@("$($m.Name)" -split '\\\\')[-1];built=("$($m.SID)" -like 'S-1-5-21-*-500');on=if($u){[bool]$u.Enabled}else{$true}} })
 $pol=Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System'; $sb=Get-ItemProperty -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State'
-ConvertTo-Json -Compress -Depth 4 -InputObject @{os=[string]$os.Caption;build=[string]$os.BuildNumber;mp=if($mp){@{on=[bool]$mp.AntivirusEnabled;rt=[bool]$mp.RealTimeProtectionEnabled;age=[int]$mp.AntivirusSignatureAge}};av=$av;fwp=$fwp;fw=$fw;enc=$enc;pend=$pend;last=if($last){([DateTime]$last).ToString('s')}
- boot=[bool](Test-Path -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired');adm=$adm;uac=$pol.EnableLUA;sb=$sb.UEFISecureBootEnabled}`;
+ConvertTo-Json -Compress -Depth 4 -InputObject @{os=[string]$os.Caption;build=[string]$os.BuildNumber;mp=if($mp){@{on=[bool]$mp.AntivirusEnabled;rt=[bool]$mp.RealTimeProtectionEnabled;age=[int]$mp.AntivirusSignatureAge}};av=$av;fwp=$fwp;fw=$fw;enc=$enc;pend=$pend;last=if($last){([DateTime]$last).ToString('s')}else{$null};boot=[bool](Test-Path -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired');adm=$adm;uac=$pol.EnableLUA;sb=$sb.UEFISecureBootEnabled}`;
 function judgeSecurity(j) {
   const l = v => [].concat(v ?? []).filter(x => x != null), o = [], add = (lv, t, d, ...b) => o.push({lv, t, d, b: b.length ? b : null}), W = ["Open Windows Security", "tool:sec"], av = l(j.av), live = av.filter(a => a.s >> 12 & 1), other = live.filter(a => !/defender/i.test(a.n));
   if (j.mp?.rt || live.length) { const old = other.length ? other.some(a => a.s & 0x10) : (j.mp?.age ?? 0) > 7; add(old ? "warn" : "ok", "Antivirus", `${(other[0] || live[0] || {n: "Microsoft Defender"}).n} is on${old ? ", but its virus definitions are out of date." : " and up to date."}`, ...(old ? [W] : [])); }
@@ -938,14 +942,14 @@ async function checkNet() {
 }
 
 /* ---------- self-test: each step returns a line, throws on failure, or returns {w} when it works with a gap ---------- */
-const BUILD = "2026-12-28"; let STR = [];
+const BUILD = "2026-12-28.2"; let STR = [];
 const TESTS = [
   ["PowerShell", async () => { const j = await psJson("@{v=$PSVersionTable.PSVersion.ToString();m=[string]$ExecutionContext.SessionState.LanguageMode}|ConvertTo-Json -Compress"); if (j.m !== "FullLanguage") throw new Error("restricted to " + j.m); return "version " + j.v; }],
   ["App folder", async () => { const f = jobPath("tmp"); await D.fs.writeFile(f, "ok ✓", "utf8"); const t = await readText(f); await D.fs.rm(f, {force: true}); if (t !== "ok ✓") throw new Error("read back something else"); return "can write and read"; }],
   ["Diagnostic scripts", async () => { for (const n of CORE) if (!await D.fs.exists(`${P.diag}/${n}.ps1`)) throw new Error(n + " is missing"); return `version ${VER}, ${plural(RULES.length, "fix rule")}`; }],
   ["Reports folder", async () => { await D.fs.readdir(P.root); return plural(RUNS.length, "run") + " in the history"; }],
   ["Live reading", async () => { const j = await psJson("$o=Get-CimInstance Win32_OperatingSystem -ErrorAction Stop;$c=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter \"Name='_Total'\" -ErrorAction Stop;@{m=$o.TotalVisibleMemorySize;c=$c.PercentProcessorTime}|ConvertTo-Json -Compress"); if (!j.m || j.c == null) throw new Error("no values"); return `processor ${j.c}%`; }],
-  ["Windows logs", async () => { await psText("$null=Get-WinEvent -LogName Application -MaxEvents 1 -ErrorAction Stop;$null=Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop"); const j = await psJson(EVENTS, {strict: false}), k = {}; for (const e of [].concat(j.ev || [])) k[e.k] = (k[e.k] || 0) + 1; return Object.keys(k).length ? Object.entries(k).map(([a, b]) => `${a} ${b}`).join(", ") : {w: "readable, but no crashes, updates or drivers found in 90 days"}; }],
+  ["Windows logs", async () => { await psText("$null=Get-WinEvent -LogName Application -MaxEvents 1 -ErrorAction Stop;$null=Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop"); const j = await psJson(EVENTS, {strict: false}), k = {}; for (const e of [].concat(j.ev || [])) k[e.k] = (k[e.k] || 0) + 1; return Object.keys(k).length ? Object.entries(k).map(([a, b]) => `${a} ${b}`).join(", ") + `; logs ${(j.log / 1000).toFixed(1)} s, drivers ${(j.dev / 1000).toFixed(1)} s` : {w: "readable, but no crashes, updates or drivers found in 90 days"}; }],
   ["Hardware", async () => { const j = await psJson(HWQ, {strict: false}), n = x => [].concat(x || []).length; const t = `${plural(n(j.disks), "drive")}, ${plural(n(j.mem), "memory module")}, ${n(j.bat) ? "battery read" : "no battery"}`; if (!n(j.disks)) throw new Error("no drives listed"); return t; }],
   ["Startup list", async () => { const l = [].concat(await psJson(LISTUP, {strict: false}) || []), c = k => l.filter(u => k.includes(u.loc)).length; const t = `${c(["user", "pc", "pc32"])} from the registry, ${c(["ufold", "pfold"])} from folders, ${c(["store"])} Store apps`; return l.length ? t : {w: "nothing found"}; }],
   ["Storage scan", async () => { const t = await psText(WALK(win(P.diag))); if (!/^E\|\d+\|0$/m.test(t)) throw new Error("didn't finish cleanly"); return "works"; }],
