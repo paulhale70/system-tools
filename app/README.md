@@ -9,6 +9,8 @@ from the Claude desktop app with **Install as app**. No build step, no .NET.
 | **Home** | Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
 | **Reports** | Every run, its findings, and each collected file readable in the app (CSV files as filterable tables) |
 | **Findings** | Every finding across all runs, with a chart by run |
+| **Timeline** | App crashes, blue screens, Windows updates, drivers and installs over 90 days, with a clue when crashes began right after a change |
+| **Hardware** | Drive wear and temperature, battery capacity and memory. One reading a day is kept in `%LOCALAPPDATA%\SystemTools\hardware-history.json` |
 | **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
 | **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names |
 | **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
@@ -49,3 +51,9 @@ its owner). Ask Claude to "publish the System Tools app". The artifact's files a
 
 Declared capability: `{"desktop": {}}`. Republish after changing a script in
 `diagnostics/`, or the app keeps installing the old one.
+
+## Other things it does
+
+- **Tray icon and alerts** (Settings): tells you when a drive is nearly full, a weekly run finds something new, or a drive or battery looks worn. Only while the app is open.
+- **Explain this report**: sends the findings, with personal details hidden, to Claude on your own account, only when pressed. Needs the artifact's `sample` capability beside `desktop`.
+- **Reports from other PCs** (Reports): opens a report zip someone sends you. Only plain report files at its top level are unpacked, into `%LOCALAPPDATA%\SystemTools\shared`, and no button there acts on this PC.
