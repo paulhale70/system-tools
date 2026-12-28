@@ -15,7 +15,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   plugins and the weekly run. Fixes tab (repair Windows files, network,
   clock, temporary files), Storage tab (what fills a drive) and Startup
   tab (programs that start with Windows). Bug report tab exports a zip or
-  a prefilled GitHub issue with personal details hidden. Shares its engine, history and settings with
+  a prefilled GitHub issue with personal details hidden. Timeline tab
+  (crashes beside updates and drivers), Hardware tab (drive wear, battery,
+  memory), a tray icon with alerts, reports opened from other PCs' zips, and
+  a plain-words explanation from Claude on request. Shares its engine, history and settings with
   the `.exe`.
 
 ## [1.6.0] - 2026-12-24
