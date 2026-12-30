@@ -1,10 +1,12 @@
-# System Tools app
+# pahate-overwatch
 
 The interactive desktop app, built the same way as the Family History app:
 one page (`index.html`), published as a private Claude artifact and installed
 from the Claude desktop app with **Install as app**. No build step, no .NET.
 
-The pages sit under five sections: Home, Health, Fix, Reports and Settings.
+It was called "System Tools" at first. Its data folder keeps that name, so earlier runs and settings still work.
+
+The pages sit under six sections: Home, Health, Fix, Network, Reports and Settings.
 
 | Page | What it does |
 | --- | --- |
@@ -20,7 +22,13 @@ The pages sit under five sections: Home, Health, Fix, Reports and Settings.
 | **Backups** | File History, OneDrive folder backup and a few well-known backup programs, plus a button for backups you make yourself |
 | **App updates** | Newer versions of installed programs, through winget. Shows the commands and waits for an OK |
 | **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card |
-| **Internet** | Checks Wi-Fi, router, provider, website lookup and web pages in order, and says where it breaks |
+| **Who's home** | Devices on your home network, whose they are, and who is home or away. Asks before the first check, and only checks networks you confirmed. Kept in `%LOCALAPPDATA%\SystemTools\network.json` |
+| **Wi-Fi** | Signal, channels and how crowded they are, your access points, and nearby and saved networks |
+| **Bluetooth** | Paired devices, and nearby low energy gadgets on request |
+| **Connection health** | Pings the router and 1.1.1.1 each second while open, says which side a problem is on, and lists events |
+| **Wi-Fi survey** | Ten readings per room, advice, floor plans with a heat map, and an HTML report |
+| **Capture** | Snapshots, CSV recording, and packet capture with pktmon, explained in plain words |
+| **Internet check** | Checks Wi-Fi, router, provider, website lookup and web pages in order, and says where it breaks |
 | **Changes** | What the app changed, kept in `%LOCALAPPDATA%\SystemTools\changes.json`. Startup switches and deleted items can be undone. The two bigger fixes offer a restore point first |
 | **Compare** | New and cleared problems, plus driver, update, service and startup changes |
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
@@ -47,7 +55,7 @@ Ctrl+K searches findings, runs, crash files and Windows tools.
 ## Publishing a change
 
 The artifact is https://claude.ai/artifact/KY9JuMbqtmzYvpZhGvyrpJ (private to
-its owner). Ask Claude to "publish the System Tools app". The artifact's files are:
+its owner). Ask Claude to "publish the pahate-overwatch app". The artifact's files are:
 
 | Served as | Source |
 | --- | --- |
@@ -57,6 +65,7 @@ its owner). Ask Claude to "publish the System Tools app". The artifact's files a
 | `engine/diff-diagnostics.txt` | `diagnostics/diff-diagnostics.ps1` |
 | `engine/trends-diagnostics.txt` | `diagnostics/trends-diagnostics.ps1` |
 | `engine/sample-plugin.txt` | `diagnostics/plugins/_sample.ps1.disabled` |
+| `engine/oui.txt` | `app/data/oui.tsv` (device makers, from Wireshark's `manuf` list by way of homenet) |
 
 Declared capability: `{"desktop": {}}`. Republish after changing a script in
 `diagnostics/`, or the app keeps installing the old one.
@@ -66,3 +75,16 @@ Declared capability: `{"desktop": {}}`. Republish after changing a script in
 - **Tray icon and alerts** (Settings): tells you when a drive is nearly full, a weekly run finds something new, or a drive or battery looks worn. Only while the app is open.
 - **Explain this report**: sends the findings, with personal details hidden, to Claude on your own account, only when pressed. Needs the artifact's `sample` capability beside `desktop`.
 - **Reports from other PCs** (Reports): opens a report zip someone sends you. Only plain report files at its top level are unpacked, into `%LOCALAPPDATA%\SystemTools\shared`, and no button there acts on this PC.
+
+## Network section and homenet
+
+These pages are a port of the [homenet](https://github.com/paulhale70/homenet) project, so Python isn't needed.
+If homenet is on the PC, its device names and history are read from
+`%USERPROFILE%\.homenet` and never changed. If its scheduled check stays on,
+both can send alerts.
+
+Not carried over: the web page other devices can open, measuring with an
+Android phone, raw Bluetooth advert recording, online maker lookups and the
+tshark cross-check. Use homenet for those. Wi-Fi details are read from `netsh`,
+so they need Windows in English, and Windows 11 only lists networks when
+Location is on for desktop apps.
