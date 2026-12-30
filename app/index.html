@@ -795,16 +795,25 @@ const daysAgo = t => Math.floor((Date.now() - new Date(t)) / 864e5);
 
 /* ---------- security ---------- */
 let SEC = null, SECB = null, SECT = 0;
-const SECQ = `$ErrorActionPreference='SilentlyContinue'; $os=Get-CimInstance Win32_OperatingSystem; $mp=Get-MpComputerStatus
+// Three separate queries at once: Windows' search for waiting updates can take most of a minute, and nothing else should wait for it.
+const SECHEAD = `$ErrorActionPreference='SilentlyContinue'; $sw=[Diagnostics.Stopwatch]::StartNew(); $t=[ordered]@{}; function Lap($n){ $t[$n]=[math]::Round($sw.Elapsed.TotalSeconds,1); $sw.Restart() }
+`;
+const SECQS = [`$mp=Get-MpComputerStatus; Lap 'Defender'
 $av=@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object { @{n=[string]$_.displayName;s=[int]$_.productState} })
-$fwp=@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [string]$_.displayName })
-$fw=@(Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach-Object { @{n=[string]$_.Name;on=("$($_.Enabled)" -eq 'True')} })
-$sh=New-Object -ComObject Shell.Application; $enc=@(foreach($v in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3'){ @{d=[string]$v.DeviceID;p=$sh.NameSpace("$($v.DeviceID)").Self.ExtendedProperty('System.Volume.BitLockerProtection')} })
-$pend=$null; $q=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher(); if($q){ $q.Online=$false; $res=$q.Search("IsInstalled=0 and IsHidden=0 and Type='Software' and BrowseOnly=0"); if($res){ $pend=@($res.Updates | ForEach-Object { [string]$_.Title }) } }
+$fwp=@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [string]$_.displayName }); Lap 'security programs'
+$fw=@(Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach-Object { @{n=[string]$_.Name;on=("$($_.Enabled)" -eq 'True')} }); Lap 'firewall'
+ConvertTo-Json -Compress -Depth 4 -InputObject @{t=$t;mp=if($mp){@{on=[bool]$mp.AntivirusEnabled;rt=[bool]$mp.RealTimeProtectionEnabled;age=[int]$mp.AntivirusSignatureAge}}else{$null};av=$av;fwp=$fwp;fw=$fw}`,
+`$os=Get-CimInstance Win32_OperatingSystem
+$sh=New-Object -ComObject Shell.Application; $enc=@(foreach($v in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3'){ @{d=[string]$v.DeviceID;p=$sh.NameSpace("$($v.DeviceID)").Self.ExtendedProperty('System.Volume.BitLockerProtection')} }); Lap 'encryption'
 $last=(New-Object -ComObject Microsoft.Update.AutoUpdate).Results.LastInstallationSuccessDate
-$adm=@(foreach($m in Get-LocalGroupMember -SID 'S-1-5-32-544'){ $u=Get-LocalUser -SID $m.SID; @{n=[string]@("$($m.Name)" -split '\\\\')[-1];built=("$($m.SID)" -like 'S-1-5-21-*-500');on=if($u){[bool]$u.Enabled}else{$true}} })
+$adm=@(foreach($m in Get-LocalGroupMember -SID 'S-1-5-32-544'){ $u=Get-LocalUser -SID $m.SID; @{n=[string]@("$($m.Name)" -split '\\\\')[-1];built=("$($m.SID)" -like 'S-1-5-21-*-500');on=if($u){[bool]$u.Enabled}else{$true}} }); Lap 'administrators'
 $pol=Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System'; $sb=Get-ItemProperty -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State'
-ConvertTo-Json -Compress -Depth 4 -InputObject @{os=[string]$os.Caption;build=[string]$os.BuildNumber;mp=if($mp){@{on=[bool]$mp.AntivirusEnabled;rt=[bool]$mp.RealTimeProtectionEnabled;age=[int]$mp.AntivirusSignatureAge}};av=$av;fwp=$fwp;fw=$fw;enc=$enc;pend=$pend;last=if($last){([DateTime]$last).ToString('s')}else{$null};boot=[bool](Test-Path -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired');adm=$adm;uac=$pol.EnableLUA;sb=$sb.UEFISecureBootEnabled}`;
+ConvertTo-Json -Compress -Depth 4 -InputObject @{t=$t;os=[string]$os.Caption;build=[string]$os.BuildNumber;enc=$enc;last=if($last){([DateTime]$last).ToString('s')}else{$null};boot=[bool](Test-Path -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired');adm=$adm;uac=$pol.EnableLUA;sb=$sb.UEFISecureBootEnabled}`,
+`$pend=$null; $q=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher(); if($q){ $q.Online=$false; $res=$q.Search("IsInstalled=0 and IsHidden=0 and Type='Software' and BrowseOnly=0"); if($res){ $pend=@($res.Updates | ForEach-Object { [string]$_.Title }) } }; Lap 'update search'
+ConvertTo-Json -Compress -Depth 4 -InputObject @{t=$t;pend=$pend}`];
+const querySecurity = async part => { const j = {t: {}, wait: true}, one = q => psJson(SECHEAD + q, {strict: false}).then(x => { if (x) Object.assign(j, x, {t: {...j.t, ...x.t}}); return !!x; }), all = SECQS.map(one);
+  const quick = Promise.allSettled(all.slice(0, 2)).then(() => { if (j.wait && (j.fw || j.os)) part?.(j); }), r = await Promise.allSettled(all); await quick; delete j.wait;
+  if (!r.some(x => x.value)) throw r.find(x => x.reason)?.reason || new Error("Windows gave no answer"); return j; };
 function judgeSecurity(j) {
   const l = v => [].concat(v ?? []).filter(x => x != null), o = [], add = (lv, t, d, ...b) => o.push({lv, t, d, b: b.length ? b : null}), W = ["Open Windows Security", "tool:sec"], av = l(j.av), live = av.filter(a => a.s >> 12 & 1), other = live.filter(a => !/defender/i.test(a.n));
   if (j.mp?.rt || live.length) { const old = other.length ? other.some(a => a.s & 0x10) : (j.mp?.age ?? 0) > 7; add(old ? "warn" : "ok", "Antivirus", `${(other[0] || live[0] || {n: "Microsoft Defender"}).n} is on${old ? ", but its virus definitions are out of date." : " and up to date."}`, ...(old ? [W] : [])); }
@@ -812,8 +821,9 @@ function judgeSecurity(j) {
   const off = l(j.fw).filter(f => !f.on); if (!l(j.fw).length) add("info", "Firewall", "Windows didn't report the firewall's state.", W); else if (!off.length) add("ok", "Firewall", "On for every kind of network."); else if (l(j.fwp).length) add("info", "Firewall", `${l(j.fwp)[0]} is registered as the firewall in place of Windows' own.`); else add("bad", "Firewall is off", `Off for: ${off.map(f => f.n.toLowerCase()).join(", ")} networks.`, W);
   if (/Windows 10/.test(j.os) && !/LTS[CB]/.test(j.os)) add("warn", "Windows 10 is out of support", "Free security updates ended on 14 October 2025. Move to Windows 11 if this PC supports it. Windows Update shows whether this PC still gets extended updates.", ["Open Windows Update", "tool:wu"]);
   const p = l(j.pend).filter(x => !/definition|Security Intelligence|KB2267602/i.test(x)), age = j.last ? daysAgo(j.last) : null, U = ["Open Windows Update", "tool:wu"];
+  if (j.wait) add("info", "Windows updates", "Still looking for waiting updates. This can take up to a minute.");
   if (j.boot) add("warn", "Updates are waiting for a restart", "Restart the PC to finish installing them."); 
-  if (p.length) add("warn", `${plural(p.length, "Windows update")} waiting`, p.slice(0, 3).join("; ") + (p.length > 3 ? "; and more" : ""), U); else if (age != null && age > 45) add("warn", "Windows updates look stuck", `The last one installed ${age} days ago.`, U); else if (!j.boot) add(age == null && j.pend == null ? "info" : "ok", "Windows updates", age == null ? j.pend == null ? "Windows didn't report its update state." : "None waiting." : `None waiting. Last installed ${day(j.last)}.`, ...(age == null && j.pend == null ? [U] : []));
+  if (p.length) add("warn", `${plural(p.length, "Windows update")} waiting`, p.slice(0, 3).join("; ") + (p.length > 3 ? "; and more" : ""), U); else if (age != null && age > 45) add("warn", "Windows updates look stuck", `The last one installed ${age} days ago.`, U); else if (!j.boot && !j.wait) add(age == null && j.pend == null ? "info" : "ok", "Windows updates", age == null ? j.pend == null ? "Windows didn't report its update state." : "None waiting." : `None waiting. Last installed ${day(j.last)}.`, ...(age == null && j.pend == null ? [U] : []));
   for (const e of l(j.enc)) { const c = e.d === (P.home || "C:").slice(0, 2) || e.d === "C:"; if (e.p === 1) add("ok", `Drive ${e.d} is encrypted`, "Your files can't be read if the PC is lost or stolen. Keep the recovery key somewhere else."); else if (e.p === 5) add("warn", `Encryption is paused on drive ${e.d}`, "Resume it in the encryption settings.", ["Open encryption settings", "tool:enc"]); else if (c && e.p === 2) add("info", `Drive ${e.d} isn't encrypted`, "On a laptop, anyone who takes it could read the files. Save the recovery key before you switch encryption on.", ["Open encryption settings", "tool:enc"]); }
   const A = l(j.adm).filter(a => a.on); if (A.some(a => a.built)) add("warn", "The built-in Administrator account is on", "It is normally off, and is a common target.", ["Open accounts", "tool:users"]);
   if (A.length) add("info", `${plural(A.length, "account")} can change anything on this PC`, `${A.map(a => a.n).join(", ")}. If you don't recognise one, look into it.`, ["Open accounts", "tool:users"]);
@@ -821,9 +831,9 @@ function judgeSecurity(j) {
   return o.sort((a, b) => SEV[a.lv] - SEV[b.lv]);
 }
 const loadSecurity = () => SECB ||= (async () => { $("#sere").disabled = true; $("#sest").textContent = "Checking…";
-  try { const j = await psJson(SECQ, {strict: false}); if (!j) throw new Error("Windows gave no answer"); SEC = judgeSecurity(j); SECT = Date.now(); $("#sest").textContent = "Checked " + day(Date.now()) + "."; renderSecurity(); renderStatus(); } catch (e) { $("#sest").textContent = "Couldn't check: " + why(e); }
+  try { const j = await querySecurity(p => { $("#sest").textContent = "Still looking for updates…"; renderSecurity(judgeSecurity(p)); }); SEC = judgeSecurity(j); SECT = Date.now(); $("#sest").textContent = "Checked " + day(Date.now()) + "."; renderSecurity(); renderStatus(); } catch (e) { $("#sest").textContent = "Couldn't check: " + why(e); }
   $("#sere").disabled = false; SECB = null; })();
-function renderSecurity() { if (SEC) $("#sel").innerHTML = SEC.map(checkRow).join(""); }
+function renderSecurity(l = SEC) { if (l) $("#sel").innerHTML = l.map(checkRow).join(""); }
 
 /* ---------- backups ---------- */
 let BK = null, BKB = null;
@@ -1303,7 +1313,7 @@ function bindNet() {
 }
 
 /* ---------- self-test: each step returns a line, throws on failure, or returns {w} when it works with a gap ---------- */
-const BUILD = "2026-12-30"; let STR = [];
+const BUILD = "2026-12-30.2"; let STR = [];
 const TESTS = [
   ["PowerShell", async () => { const j = await psJson("@{v=$PSVersionTable.PSVersion.ToString();m=[string]$ExecutionContext.SessionState.LanguageMode}|ConvertTo-Json -Compress"); if (j.m !== "FullLanguage") throw new Error("restricted to " + j.m); return "version " + j.v; }],
   ["App folder", async () => { const f = jobPath("tmp"); await D.fs.writeFile(f, "ok ✓", "utf8"); const t = await readText(f); await D.fs.rm(f, {force: true}); if (t !== "ok ✓") throw new Error("read back something else"); return "can write and read"; }],
@@ -1317,7 +1327,7 @@ const TESTS = [
   ["Temporary files", async () => { const m = total((await psText(TEMP("false"))).split("\n")); if (!m) throw new Error("no total"); return `${plural(m.n, "file")} could be cleared`; }],
   ["Recycle Bin", async () => { const n = +(await psText("$b='$Recycle.Bin';$s=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;@(Get-ChildItem -LiteralPath (Join-Path (Join-Path ($env:SystemDrive+'\\') $b) $s) -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -like '$I*'}).Count")).trim(); return `${plural(n || 0, "item")} on the Windows drive`; }],
   ["Weekly run", async () => { await psText("$null=Get-ScheduledTask -TaskPath '\\' -ErrorAction Stop|Select-Object -First 1"); return "schedule readable"; }],
-  ["Security check", async () => { const j = await psJson(SECQ, {strict: false}), miss = [["antivirus", j.mp || [].concat(j.av || []).length], ["firewall", [].concat(j.fw || []).length], ["encryption", [].concat(j.enc || []).some(e => e.p != null)], ["updates", j.pend != null || j.last], ["administrators", [].concat(j.adm || []).length]].filter(x => !x[1]).map(x => x[0]); return miss.length ? {w: "no answer for: " + miss.join(", ")} : "all parts answered"; }],
+  ["Security check", async () => { const j = await querySecurity(), slow = Object.entries(j.t).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} ${v} s`).join(", "), miss = [["antivirus", j.mp || [].concat(j.av || []).length], ["firewall", [].concat(j.fw || []).length], ["encryption", [].concat(j.enc || []).some(e => e.p != null)], ["updates", j.pend != null || j.last], ["administrators", [].concat(j.adm || []).length]].filter(x => !x[1]).map(x => x[0]); return miss.length ? {w: `no answer for: ${miss.join(", ")}; slowest: ${slow}`} : `all parts answered; slowest: ${slow}`; }],
   ["Backup check", async () => { const j = await psJson(BKQ, {strict: false}); if ([].concat(j.dirs || []).length !== 3) throw new Error("no answer"); return `File History ${j.on || j.fh ? "found" : "not set up"}, OneDrive ${j.one ? "found" : "not found"}`; }],
   ["App updates", async () => { try { return "winget " + (await psText(WINGET + "winget.exe --version")).trim(); } catch (e) { if (/NOWINGET/.test(why(e))) return {w: "winget isn't installed"}; throw e; } }],
   ["Slowness recorder", async () => { let got = null; const h = ps(SLQ, {onLine: l => { try { got ||= JSON.parse(l); } catch {} if (got) h.stop(); }}); await h.done.catch(e => { if (!got) throw e; }); if (!got) throw new Error("no reading"); return got.f && [].concat(got.p || []).length ? "all values read" : {w: "processor speed or program list missing"}; }],
@@ -1348,14 +1358,15 @@ function bindMore() {
 
 /* ---------- fixes: fixed commands only, shown in full before they run ---------- */
 // Files in %TEMP% older than two days. Links are never followed, and the crash-file symbol cache is kept.
-const TEMP = go => `$go=$${go}; $t=$env:TEMP; $old=(Get-Date).AddDays(-2); $n=0; $b=0
+const TEMP = go => `$go=$${go}; $t=$env:TEMP; $old=[DateTime]::UtcNow.AddDays(-2); $n=0; $b=0
 if((Split-Path $t -Leaf) -notin 'Temp','tmp'){ throw "The temporary folder is $t, which doesn't look like one. Nothing was deleted." }
 $todo=New-Object Collections.Generic.Stack[string]; $todo.Push($t); $dirs=New-Object Collections.Generic.List[string]
 while($todo.Count){ $d=$todo.Pop()
- foreach($e in @(Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)){
-  if($e.Attributes -band [IO.FileAttributes]::ReparsePoint){ continue }
-  if($e.PSIsContainer){ if($e.Name -ne 'SymbolCache'){ $todo.Push($e.FullName); if($e.LastWriteTime -lt $old){ $dirs.Add($e.FullName) } }; continue }
-  if($e.LastWriteTime -ge $old){ continue }
+ try{ $es=(New-Object IO.DirectoryInfo $d).GetFileSystemInfos() }catch{ continue }   # much faster than Get-ChildItem
+ foreach($e in $es){ $a=[int]$e.Attributes
+  if($a -band 0x400){ continue }   # a link
+  if($a -band 0x10){ if($e.Name -ne 'SymbolCache'){ $todo.Push($e.FullName); if($e.LastWriteTimeUtc -lt $old){ $dirs.Add($e.FullName) } }; continue }
+  if($e.LastWriteTimeUtc -ge $old){ continue }
   $len=$e.Length
   if($go){ try{ Remove-Item -LiteralPath $e.FullName -Force -ErrorAction Stop }catch{ continue } }
   $n++; $b+=$len } }
