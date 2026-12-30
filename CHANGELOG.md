@@ -23,7 +23,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   "why is it slow" checks, app updates through winget, a list of changes
   with undo, and a self-test. Now named **pahate-overwatch**, with a Network
   section ported from homenet: who's home, Wi-Fi, Bluetooth, connection
-  health, a room-by-room survey with floor plans, and packet capture. Shares its engine, history and settings with
+  health, a room-by-room survey with floor plans, and packet capture. A crash
+  and update solver, internet use by program, an outage log, device
+  identification, forecasts for drives and batteries, and a weekly summary. Shares its engine, history and settings with
   the `.exe`.
 
 ## [1.6.0] - 2026-12-24

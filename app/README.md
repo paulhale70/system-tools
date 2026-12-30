@@ -13,8 +13,9 @@ The pages sit under six sections: Home, Health, Fix, Network, Reports and Settin
 | **Home** | One overall status with the most useful next step. Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
 | **Reports** | Every run, its findings, and each collected file readable in the app (CSV files as filterable tables) |
 | **Findings** | Every finding across all runs, with a chart by run |
+| **Solver** | Crashes and failed updates from the last 90 days, grouped by program and error code, with the usual reason and what to try first |
 | **Timeline** | App crashes, blue screens, Windows updates, drivers and installs over 90 days, with a clue when crashes began right after a change |
-| **Hardware** | Drive wear and temperature, battery capacity and memory. One reading a day is kept in `%LOCALAPPDATA%\SystemTools\hardware-history.json` |
+| **Hardware** | Drive wear and temperature, battery capacity and memory. Also estimates when a drive will be full or a drive or battery worn out, from the daily readings and past runs. One reading a day is kept in `%LOCALAPPDATA%\SystemTools\hardware-history.json` |
 | **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
 | **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names |
 | **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
@@ -22,14 +23,17 @@ The pages sit under six sections: Home, Health, Fix, Network, Reports and Settin
 | **Backups** | File History, OneDrive folder backup and a few well-known backup programs, plus a button for backups you make yourself |
 | **App updates** | Newer versions of installed programs, through winget. Shows the commands and waits for an OK |
 | **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card |
-| **Who's home** | Devices on your home network, whose they are, and who is home or away. Asks before the first check, and only checks networks you confirmed. Kept in `%LOCALAPPDATA%\SystemTools\network.json` |
+| **Who's home** | Devices on your home network, whose they are, and who is home or away. Asks before the first check, and only checks networks you confirmed. **Identify devices** asks them what they are, over mDNS and UPnP. Kept in `%LOCALAPPDATA%\SystemTools\network.json` |
 | **Wi-Fi** | Signal, channels and how crowded they are, your access points, and nearby and saved networks |
 | **Bluetooth** | Paired devices, and nearby low energy gadgets on request |
 | **Connection health** | Pings the router and 1.1.1.1 each second while open, says which side a problem is on, and lists events |
 | **Wi-Fi survey** | Ten readings per room, advice, floor plans with a heat map, and an HTML report |
 | **Capture** | Snapshots, CSV recording, and packet capture with pktmon, explained in plain words |
+| **Apps online** | How much each program sends and receives, live. Uses Windows' own network events (`Microsoft-Windows-Kernel-Network`), so it needs administrator rights. Amounts only, never contents |
+| **Outage log** | Off until switched on. Records internet drops and slow spells while the app is open and where the fault was, with a report for the provider. Kept in `%LOCALAPPDATA%\SystemTools\outages.json` |
 | **Internet check** | Checks Wi-Fi, router, provider, website lookup and web pages in order, and says where it breaks |
 | **Changes** | What the app changed, kept in `%LOCALAPPDATA%\SystemTools\changes.json`. Startup switches and deleted items can be undone. The two bigger fixes offer a restore point first |
+| **This week** | Weekly summary: problems, crashes, internet drops, new devices, drives, backups and changes. Can be saved as a page |
 | **Compare** | New and cleared problems, plus driver, update, service and startup changes |
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
 | **Bug report** | Your description plus system details, findings, a crash explanation and chosen files, with personal details hidden. Copy it, save a zip, or open a prefilled GitHub issue. Dump files are never included |
