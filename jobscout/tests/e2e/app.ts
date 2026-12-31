@@ -15,15 +15,16 @@ export interface JobScout {
 
 const root = join(__dirname, '../..');
 
-export const test = base.extend<{ env: Record<string, string>; scout: JobScout }>({
+export const test = base.extend<{ env: Record<string, string>; args: string[]; scout: JobScout }>({
   env: [{}, { option: true }],
-  scout: async ({ env }, use) => {
+  args: [[], { option: true }],
+  scout: async ({ env, args }, use) => {
     const folder = mkdtempSync(join(tmpdir(), 'jobscout-e2e-'));
     const errors: string[] = [];
     const launch = async () => {
       const electron = await _electron.launch({
         // Chromium cannot sandbox itself when run as root, as in many CI containers.
-        args: [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), root],
+        args: [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), root, ...args],
         env: { ...(process.env as Record<string, string>), JOBSCOUT_DATA_DIR: folder, ...env },
         colorScheme: null,
       });

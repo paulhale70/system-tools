@@ -8,7 +8,18 @@ except the live searches works offline. It looks like the Family History app.
 - **Dashboard** of your search activity and pipeline
 - **Scores you can check**: every listing shows which terms matched and the sum behind the number
 
-## Set up
+## Open it on Windows
+
+Install [Node.js](https://nodejs.org) 22.12 or later, then double-click **`JobScout.cmd`**. The first time, it installs
+and builds the app, which takes a few minutes. After that it opens the app in a few seconds, and rebuilds by itself when
+the code has changed.
+
+For an icon on your desktop, double-click **`Create desktop shortcut.cmd`** once.
+
+On other systems, `npm run launch` does the same. The launcher uses your real data, shared with the installed app and
+separate from the sample data in development. If the app does not open, look in `out/launch.log`.
+
+## Set up for development
 
 You need [Node.js](https://nodejs.org) 22.12 or later.
 
@@ -22,7 +33,7 @@ npm run dev
 ```
 
 The first run in development loads sample listings and a sample resume, so you can try everything without an API key.
-The installed app starts empty; **Settings > Load sample data** adds the same listings, and **Remove sample data** takes
+The launcher and the installed app start empty; **Settings > Load sample data** adds the same listings, and **Remove sample data** takes
 them out again.
 
 ## Add API keys

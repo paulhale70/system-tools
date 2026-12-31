@@ -23,8 +23,10 @@ import { createLiveSources, runSearch } from './sources';
 import { createWindow, lockDownWebContents } from './window';
 
 // Development keeps its own data, so sample listings never mix with a real job search.
+// The launcher (scripts/launch.mjs) runs the app from this folder for real use, and says so.
+const realData = app.isPackaged || process.argv.includes('--real-data');
 const customFolder = process.env.JOBSCOUT_DATA_DIR;
-const dataFolder = customFolder ?? join(app.getPath('appData'), app.isPackaged ? 'JobScout' : 'JobScout-dev');
+const dataFolder = customFolder ?? join(app.getPath('appData'), realData ? 'JobScout' : 'JobScout-dev');
 mkdirSync(dataFolder, { recursive: true });
 app.setPath('userData', dataFolder);
 app.setAppUserModelId('com.paulhale.jobscout');
@@ -65,7 +67,7 @@ function fail(error: unknown): void {
 async function start(): Promise<void> {
   const databaseFile = join(dataFolder, 'jobscout.db');
   const store = new Store(databaseFile);
-  if (!app.isPackaged && store.jobs.count() === 0) loadSample(store);
+  if (!realData && store.jobs.count() === 0) loadSample(store);
 
   const envFiles = [join(dataFolder, '.env'), ...(app.isPackaged ? [] : [join(app.getAppPath(), '.env')])];
   const secrets = new Secrets(join(dataFolder, 'keys.json'), envFiles, keychain);

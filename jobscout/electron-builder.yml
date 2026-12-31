@@ -8,6 +8,8 @@ directories:
 # exclusions makes electron-builder pack every project file, .env included.
 files:
   - out/**
+  - '!out/launch.log'
+  - '!out/.jobscout-built'
   - package.json
   - '!**/.env*'
   - '!node_modules/better-sqlite3/{deps,src,binding.gyp}'
