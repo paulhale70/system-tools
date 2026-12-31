@@ -38,6 +38,8 @@ export type SearchProfile = z.infer<typeof profileSchema>;
 export const settingsSchema = z.object({
   profile: profileSchema,
   theme: z.enum(['light', 'dark', 'system']),
+  /** Single-key shortcuts can get in the way of speech input, so they can be turned off. */
+  shortcuts: z.boolean(),
   autoRun: z.boolean(),
   autoRunHours: z.number().int().min(1).max(168),
   notifyThreshold: z.number().int().min(0).max(100),
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
     exclude: ['commission only', 'unpaid'],
   },
   theme: 'system',
+  shortcuts: true,
   autoRun: false,
   autoRunHours: 6,
   notifyThreshold: 70,
