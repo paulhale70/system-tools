@@ -27,11 +27,10 @@ export function App() {
   useShortcuts();
 
   useEffect(() => {
-    const { start, changed, select, say } = useStore.getState();
+    const { start, changed, select } = useStore.getState();
     void start();
     return api.onEvent((event) => {
       if (event.type === 'jobs-changed') changed();
-      else if (event.type === 'message') say(event.text, event.bad);
       else {
         useStore.getState().setView('search');
         select(event.id);

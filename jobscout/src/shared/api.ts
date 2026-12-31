@@ -56,10 +56,7 @@ export type Handlers = { [M in Method]: (input: Input<M>) => Outputs[M] | Promis
 export const REQUEST_CHANNEL = 'jobscout:request';
 export const EVENT_CHANNEL = 'jobscout:event';
 
-export type AppEvent =
-  | { type: 'jobs-changed' }
-  | { type: 'open-job'; id: number }
-  | { type: 'message'; text: string; bad: boolean };
+export type AppEvent = { type: 'jobs-changed' } | { type: 'open-job'; id: number };
 
 /** One method per request, e.g. `jobs.list` becomes `window.jobscout.jobs.list(input)`. */
 type Group<M extends string> = M extends `${infer G}.${string}` ? G : never;

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app, dialog, nativeTheme, shell, type BrowserWindow, type FileFilter } from 'electron';
-import type { AppEvent, FileResult, Handlers, ImportResult } from '@shared/api';
+import type { FileResult, Handlers, ImportResult } from '@shared/api';
 import type { SavedSearch, SearchQuery } from '@shared/schemas';
 import type { AppInfo, Job, SearchRun } from '@shared/types';
 import type { Store } from '../db';
@@ -17,7 +17,6 @@ export interface Context {
   window: () => BrowserWindow | null;
   search: (query: SearchQuery) => Promise<SearchRun>;
   runSaved: (search: SavedSearch) => Promise<SearchRun>;
-  send: (event: AppEvent) => void;
 }
 
 const stamp = () => {

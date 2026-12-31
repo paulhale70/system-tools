@@ -4,12 +4,17 @@ copyright: Copyright © 2026 Paul Hale
 directories:
   output: dist
   buildResources: build
+# The lists under win, mac and linux add to this one. They must include, never only exclude: a list of nothing but
+# exclusions makes electron-builder pack every project file, .env included.
 files:
   - out/**
   - package.json
+  - '!**/.env*'
   - '!node_modules/better-sqlite3/{deps,src,binding.gyp}'
   - '!**/*.{map,d.ts,md}'
+  - '!node_modules/zod/src'
 # better-sqlite3 ships ready-made binaries for every platform, so nothing is compiled here.
+publish: null
 npmRebuild: false
 asarUnpack:
   - node_modules/better-sqlite3/prebuilds/**
@@ -22,27 +27,30 @@ electronFuses:
   onlyLoadAppFromAsar: true
   resetAdHocDarwinSignature: true
 win:
+  files:
+    - node_modules/better-sqlite3/prebuilds/win32-*
+    - '!node_modules/better-sqlite3/prebuilds/{darwin,linux}*'
   target:
     - target: nsis
       arch: [x64]
-  files:
-    - '!node_modules/better-sqlite3/prebuilds/{darwin,linux}*'
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   # Uninstalling keeps your listings, notes and resumes.
   deleteAppDataOnUninstall: false
 mac:
+  files:
+    - node_modules/better-sqlite3/prebuilds/darwin-*
+    - '!node_modules/better-sqlite3/prebuilds/{win32,linux}*'
   category: public.app-category.productivity
   target:
     - target: dmg
       arch: [arm64, x64]
-  files:
-    - '!node_modules/better-sqlite3/prebuilds/{win32,linux}*'
 linux:
+  files:
+    - node_modules/better-sqlite3/prebuilds/linux-*
+    - '!node_modules/better-sqlite3/prebuilds/{win32,darwin}*'
   category: Office
   target:
     - target: AppImage
       arch: [x64]
-  files:
-    - '!node_modules/better-sqlite3/prebuilds/{win32,darwin}*'

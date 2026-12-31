@@ -30,6 +30,8 @@ app.setPath('userData', dataFolder);
 app.setAppUserModelId('com.paulhale.jobscout');
 
 let window: BrowserWindow | null = null;
+/** Kept so that a click still works: an unreferenced notification can be garbage collected while on screen. */
+let lastNotification: Notification | undefined;
 
 const keychain: Keychain = {
   async available() {
@@ -93,6 +95,8 @@ async function start(): Promise<void> {
         showWindow();
         send({ type: 'open-job', id: best.id });
       });
+      lastNotification?.removeAllListeners();
+      lastNotification = notification;
       notification.show();
     }
     send({ type: 'jobs-changed' });
@@ -106,7 +110,6 @@ async function start(): Promise<void> {
     window: () => window,
     search: (query) => runSearch(store, sources, query),
     runSaved,
-    send,
   });
   ipcMain.handle(REQUEST_CHANNEL, (event, method: unknown, input: unknown) => {
     // Only the app's own top-level page may ask for anything.

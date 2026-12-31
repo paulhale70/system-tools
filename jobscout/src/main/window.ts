@@ -16,6 +16,8 @@ export function createWindow(): BrowserWindow {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      // Except on macOS, Chromium downloads its dictionaries. JobScout only goes online to search for jobs.
+      spellcheck: process.platform === 'darwin',
     },
   });
   window.once('ready-to-show', () => window.show());
