@@ -50,6 +50,7 @@ interface State {
   setStatus: (id: number, status: Status) => Promise<void>;
   requestNote: () => void;
   saveSettings: (change: Partial<Settings>) => Promise<void>;
+  chooseDailyFolder: (which: 'choose' | 'default') => Promise<void>;
   loadResumes: () => Promise<void>;
   changed: () => void;
   say: (text: string, bad?: boolean) => void;
@@ -178,6 +179,13 @@ export const useStore = create<State>()((set, get) => ({
     await get().attempt(async () => {
       set({ settings: await ask(api.settings.save({ ...settings, ...change })) });
       if (change.profile) get().changed();
+    });
+  },
+
+  chooseDailyFolder: async (which) => {
+    await get().attempt(async () => {
+      const { chooseFolder, useDefaultFolder } = api.daily;
+      set({ settings: await ask(which === 'choose' ? chooseFolder() : useDefaultFolder()) });
     });
   },
 

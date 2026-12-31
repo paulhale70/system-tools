@@ -11,12 +11,17 @@ import { UsaJobsSource } from './usajobs';
 export function createLiveSources(
   fetch: Fetch,
   secret: GetSecret,
-  adzunaUrl?: string,
+  /** Other addresses, for tests against a local stand-in. */
+  urls: Partial<Record<LiveSourceId, string | undefined>> = {},
 ): Record<LiveSourceId, JobSource> {
   return {
     // Adzuna's free plan allows 25 requests a minute and 250 a day.
-    adzuna: new AdzunaSource(new HttpClient({ label: 'Adzuna', fetch, perMinute: 20 }), secret, adzunaUrl),
-    usajobs: new UsaJobsSource(new HttpClient({ label: 'USAJobs', fetch, perMinute: 30 }), secret),
+    adzuna: new AdzunaSource(new HttpClient({ label: 'Adzuna', fetch, perMinute: 20 }), secret, urls.adzuna),
+    usajobs: new UsaJobsSource(
+      new HttpClient({ label: 'USAJobs', fetch, perMinute: 30 }),
+      secret,
+      urls.usajobs,
+    ),
   };
 }
 
@@ -51,7 +56,8 @@ export async function runSearch(
         const added = results.filter((r) => r.added).map((r) => r.id);
         run.jobIds.push(...results.map((r) => r.id));
         run.addedIds.push(...added);
-        return { source: id, found: jobs.length, added: added.length, error };
+        const duplicates = results.length - added.length;
+        return { source: id, found: jobs.length, added: added.length, duplicates, error };
       } catch (e) {
         console.error(`Could not store listings from ${id}:`, e);
         return failed(id, `Could not save the listings from ${SOURCE_LABELS[id]}.`);
@@ -68,5 +74,6 @@ const failed = (source: LiveSourceId, message: string): SourceOutcome => ({
   source,
   found: 0,
   added: 0,
+  duplicates: 0,
   error: { kind: 'unknown', message },
 });

@@ -12,7 +12,11 @@ import type { Store } from './db';
 
 /** Export and import of the tracker and notes. API keys live outside the database, so they cannot appear here. */
 
-const CSV_COLUMNS: [string, (j: JobDetail) => string | number | null][] = [
+type Columns = [string, (j: JobDetail) => string | number | null][];
+
+const sourceNames = (j: JobDetail) => j.sources.map((s) => SOURCE_LABELS[s]).join('; ');
+
+const TRACKER_COLUMNS: Columns = [
   ['title', (j) => j.title],
   ['company', (j) => j.company],
   ['location', (j) => j.location],
@@ -25,10 +29,43 @@ const CSV_COLUMNS: [string, (j: JobDetail) => string | number | null][] = [
   ['currency', (j) => j.currency],
   ['posted_at', (j) => j.postedAt],
   ['url', (j) => j.url],
-  ['sources', (j) => j.sources.map((s) => SOURCE_LABELS[s]).join('; ')],
+  ['sources', sourceNames],
   ['notes', (j) => j.notes.map((n) => `${n.createdAt.slice(0, 10)}: ${n.body}`).join('\n')],
   ['description', (j) => j.description],
 ];
+
+/** The daily file. Scripts and spreadsheets may rely on these names and their order. */
+const DAILY_COLUMNS: Columns = [
+  ['score', (j) => j.score],
+  ['title', (j) => j.title],
+  ['company', (j) => j.company],
+  ['location', (j) => j.location],
+  ['remote_type', (j) => j.remoteType],
+  ['salary_min', (j) => j.salaryMin],
+  ['salary_max', (j) => j.salaryMax],
+  ['currency', (j) => j.currency],
+  ['posted_at', (j) => j.postedAt],
+  ['source', sourceNames],
+  ['url', (j) => j.url],
+  ['matched_terms', (j) => j.matched.map((t) => t.term).join('; ')],
+  ['missing_terms', (j) => j.missing.map((t) => t.term).join('; ')],
+  ['first_seen_at', (j) => j.firstSeenAt],
+];
+
+/** RFC 4180: CRLF line ends, and quotes around any field with a comma, quote or line break. */
+function toCsv(columns: Columns, jobs: JobDetail[]): string {
+  const rows = [columns.map(([name]) => name), ...jobs.map((j) => columns.map(([, get]) => get(j)))];
+  // The byte order mark makes Excel read the file as UTF-8.
+  return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+/** One row per job, best score first and unscored ones last. With no jobs, just the header. */
+export function dailyCsv(jobs: JobDetail[]): string {
+  return toCsv(
+    DAILY_COLUMNS,
+    [...jobs].sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.id - b.id),
+  );
+}
 
 function csvCell(value: string | number | null): string {
   if (value === null) return '';
@@ -46,9 +83,7 @@ const trackedJobs = (store: Store): JobDetail[] =>
 
 export function exportCsv(store: Store): { text: string; count: number } {
   const jobs = trackedJobs(store);
-  const rows = [CSV_COLUMNS.map(([name]) => name), ...jobs.map((j) => CSV_COLUMNS.map(([, get]) => get(j)))];
-  // The byte order mark makes Excel read the file as UTF-8.
-  return { text: `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`, count: jobs.length };
+  return { text: toCsv(TRACKER_COLUMNS, jobs), count: jobs.length };
 }
 
 const isoTime = z.iso.datetime();

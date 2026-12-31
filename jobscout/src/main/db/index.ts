@@ -1,6 +1,7 @@
 import type { Database } from 'better-sqlite3';
 import { SCORING_VERSION } from '@shared/scoring';
 import type { Job } from '@shared/types';
+import { DailyRunsRepo } from './daily';
 import { dashboard } from './dashboard';
 import { JobsRepo, type UpsertResult } from './jobs';
 import { openDatabase } from './open';
@@ -15,6 +16,7 @@ export class Store {
   readonly resumes: ResumesRepo;
   readonly searches: SearchesRepo;
   readonly settings: SettingsRepo;
+  readonly dailyRuns: DailyRunsRepo;
 
   constructor(file: string) {
     this.db = openDatabase(file);
@@ -22,6 +24,7 @@ export class Store {
     this.resumes = new ResumesRepo(this.db);
     this.searches = new SearchesRepo(this.db);
     this.settings = new SettingsRepo(this.db);
+    this.dailyRuns = new DailyRunsRepo(this.db);
     if (this.settings.scoringVersionChanged(SCORING_VERSION)) this.resumes.clearScores();
     this.resumes.scoreMissing();
   }

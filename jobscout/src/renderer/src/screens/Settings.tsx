@@ -33,6 +33,7 @@ export function Settings() {
     <div className="settings">
       <div className="col">
         <Profile />
+        <Daily />
         <Automation />
       </div>
       <div className="col">
@@ -65,6 +66,56 @@ function Profile() {
   );
 }
 
+function Daily() {
+  const { settings, saveSettings, chooseDailyFolder, attempt } = useStore();
+  const [folder, setFolder] = useState('');
+  const [time, setTime] = useState(settings?.dailyTime ?? '');
+  const custom = settings?.dailyFolder;
+  useEffect(() => {
+    void attempt(async () => setFolder((await ask(api.daily.status())).folder));
+  }, [custom, attempt]);
+  if (!settings) return null;
+  // Saved on leaving the field: while you type, it passes through times you did not mean.
+  const commit = () => {
+    if (!time) setTime(settings.dailyTime);
+    else if (time !== settings.dailyTime) void saveSettings({ dailyTime: time });
+  };
+  return (
+    <section>
+      <h2>Daily run</h2>
+      <p className="note">
+        Once a day, JobScout runs your saved searches and writes the new listings to a CSV file. If it was
+        closed at the set time, it catches up when you open it. To run with JobScout closed, see
+        docs/DAILY_RUN.md.
+      </p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.dailyRun}
+          onChange={(e) => void saveSettings({ dailyRun: e.target.checked })}
+        />
+        Do the daily run while JobScout is open
+      </label>
+      <label className="inline spread">
+        Time of the daily run
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => e.key === 'Enter' && commit()}
+        />
+      </label>
+      <h3>Folder for the CSV files</h3>
+      <p className="path">{folder}</p>
+      <div className="bar">
+        <button onClick={() => void chooseDailyFolder('choose')}>Choose folder…</button>
+        {custom && <button onClick={() => void chooseDailyFolder('default')}>Use the default folder</button>}
+      </div>
+    </section>
+  );
+}
+
 function Automation() {
   const { settings, saveSettings } = useStore();
   if (!settings) return null;
@@ -77,8 +128,11 @@ function Automation() {
           checked={settings.autoRun}
           onChange={(e) => void saveSettings({ autoRun: e.target.checked })}
         />
-        Run saved searches automatically while JobScout is open
+        Also run saved searches every few hours while JobScout is open
       </label>
+      <p className="note">
+        Listings these runs find first are already known to the daily run, so they are not in its file.
+      </p>
       <WholeNumber
         label="Hours between runs"
         min={1}

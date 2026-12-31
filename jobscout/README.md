@@ -6,6 +6,7 @@ except the live searches works offline. It looks like the Family History app.
 - **Search** by keyword, place, workplace, date and salary, and rank results against your resume
 - **Tracker** board from New to Offer, with notes and next-action dates
 - **Dashboard** of your search activity and pipeline
+- **Daily run** of your saved searches, with the new listings in a CSV file, even when the app is closed
 - **Scores you can check**: every listing shows which terms matched and the sum behind the number
 
 ## Open it on Windows
@@ -51,6 +52,18 @@ copy its keys to the keychain, after which you can delete it. The installed app 
 For Indeed, Dice, ZipRecruiter, LinkedIn and other sites with no public API, use **Search > Add listings by hand** to
 paste a listing or load a CSV file. JobScout does not read those sites itself, because their terms do not allow it.
 `fixtures/manual-import.csv` is an example file.
+
+## Daily run
+
+Every day at 07:00, JobScout runs your saved searches and writes the new listings to
+`JobScout/exports/jobscout-daily-YYYY-MM-DD.csv` in your home folder. **Settings > Daily run** changes the time and the
+folder, and the **Dashboard** shows how the last run went and has a **Run now** button. To run it now without the window:
+
+```bash
+npm run daily
+```
+
+[Daily run](docs/DAILY_RUN.md) explains how to schedule that command, so the run happens with the app closed.
 
 ## Keyboard
 
@@ -111,10 +124,11 @@ Your resume is only ever read by the scoring code on your computer.
 - A source returns its first page only: 50 listings per request from Adzuna, 100 from USAJobs.
 - "Metro area" knows the towns around Seattle. For other cities it matches the city name in stored listings, though
   online searches still cover the area around it.
-- Automatic searches run only while the app is open.
+- Automatic searches run only while the app is open, apart from the [daily run](docs/DAILY_RUN.md) if you schedule it.
 - On Linux, saving keys needs a desktop keyring. Without one, use `.env`.
 
 ## More
 
 [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Adding a source](docs/ADDING_A_SOURCE.md) ·
-[Scoring](docs/SCORING.md)
+[Scoring](docs/SCORING.md) ·
+[Daily run](docs/DAILY_RUN.md)
