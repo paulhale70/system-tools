@@ -10,6 +10,8 @@ export function createWindow(): BrowserWindow {
     show: false,
     title: 'JobScout',
     autoHideMenuBar: true,
+    // The installed app has its icon built in.
+    ...(app.isPackaged ? {} : { icon: join(app.getAppPath(), 'build/icon.png') }),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#121815' : '#f4f6f4',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.js'),

@@ -12,6 +12,7 @@
   },
   "scripts": {
     "postinstall": "install-electron",
+    "launch": "node scripts/launch.mjs",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
