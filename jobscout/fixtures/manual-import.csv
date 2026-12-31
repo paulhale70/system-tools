@@ -1,0 +1,3 @@
+title,company,location,remote,salary_min,salary_max,posted_at,url,description
+"QA Analyst","Juniper Street Credit Union","Tacoma, WA",hybrid,"$78,000","$96,000",2026-01-15,https://example.com/jobs/qa-analyst,"Write test cases, run regression testing and report defects in Jira."
+"Systems Test Engineer","Kestrel Aerospace","Renton, WA",onsite,110000,140000,,https://example.com/jobs/systems-test,"Test plans, LabVIEW and Python for flight hardware."

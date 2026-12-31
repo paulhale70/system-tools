@@ -1,0 +1,220 @@
+[
+  {
+    "id": "qa-hw",
+    "title": "QA Engineer, Consumer Hardware",
+    "company": "Cedar & Finch Devices",
+    "location": "Seattle, WA",
+    "remoteType": "hybrid",
+    "salaryMin": 98000,
+    "salaryMax": 128000,
+    "postedDaysAgo": 2,
+    "description": "Own quality for a line of connected home devices.\n\nWhat you will do:\n• Write test plans and test cases for hardware and firmware\n• Build test automation in Python with pytest\n• Run regression testing on every firmware build\n• Report defects in Jira and work with engineers to find the root cause\n\nYou have used Linux, serial logs and basic test equipment such as a multimeter.",
+    "history": [
+      ["saved", 9],
+      ["applied", 8],
+      ["interviewing", 3]
+    ],
+    "nextActionInDays": 2,
+    "notes": ["Phone screen went well. Panel next: prepare the flaky-test story."]
+  },
+  {
+    "id": "test-auto",
+    "title": "Test Automation Engineer",
+    "company": "Northlake Robotics",
+    "location": "Bellevue, WA",
+    "remoteType": "onsite",
+    "salaryMin": 115000,
+    "salaryMax": 150000,
+    "postedDaysAgo": 5,
+    "description": "Build and maintain automation for warehouse robots.\n\n• Python and Robot Framework\n• CI/CD with Jenkins and Docker\n• Hardware in the loop testing with sensors and CAN bus\n• Clear test plans and bug reports\n\nLinux and Git are used every day.",
+    "history": [
+      ["saved", 16],
+      ["applied", 15]
+    ],
+    "nextActionInDays": -2,
+    "notes": ["Applied through their site. Follow up with the recruiter."]
+  },
+  {
+    "id": "valid",
+    "title": "Validation Engineer",
+    "company": "Rainier Medical Systems",
+    "location": "Bothell, WA",
+    "remoteType": "onsite",
+    "salaryMin": 105000,
+    "salaryMax": 138000,
+    "postedDaysAgo": 8,
+    "description": "Lead design verification and validation for patient monitoring products.\n\n• Write protocols and test plans to ISO 13485 and FDA requirements\n• Maintain traceability from requirements to results\n• Root cause analysis of failures\n• Calibration of test equipment\n\nPython or LabVIEW is a plus.",
+    "history": [["saved", 4]],
+    "nextActionInDays": 1
+  },
+  {
+    "id": "annot",
+    "title": "Data Annotation Specialist",
+    "company": "Brightlabel",
+    "location": "Remote",
+    "remoteType": "remote",
+    "salaryMin": 52000,
+    "salaryMax": 68000,
+    "postedDaysAgo": 1,
+    "description": "Label text, images and audio used to train AI models.\n\n• Follow detailed annotation guidelines\n• Reach high inter-annotator agreement\n• Flag unclear cases and suggest guideline changes\n• Spot check data quality in Google Sheets\n\nSome Python helps but is not needed.",
+    "history": [["saved", 1]]
+  },
+  {
+    "id": "ai-data",
+    "title": "AI Data Specialist",
+    "company": "Pinecrest Language Lab",
+    "location": "Remote (US)",
+    "remoteType": "remote",
+    "salaryMin": 78000,
+    "salaryMax": 99000,
+    "postedDaysAgo": 3,
+    "description": "Create and review data for large language models.\n\n• Prompt writing and model evaluation\n• Write annotation guidelines and train annotators\n• Data quality checks with SQL and Python\n• Document findings clearly for researchers"
+  },
+  {
+    "id": "sdet",
+    "title": "Software Test Engineer II",
+    "company": "Harborline Software",
+    "location": "Redmond, WA",
+    "remoteType": "hybrid",
+    "salaryMin": 120000,
+    "salaryMax": 158000,
+    "postedDaysAgo": 4,
+    "description": "Join the platform quality group.\n\n• Automated testing with TypeScript and Playwright\n• API testing with Postman\n• Performance testing with JMeter\n• CI/CD in Azure DevOps\n\nExperience with C# and SQL is useful.",
+    "history": [
+      ["saved", 30],
+      ["applied", 28],
+      ["interviewing", 20],
+      ["offer", 6]
+    ],
+    "nextActionInDays": 3,
+    "notes": ["Offer received. Reply due Friday."]
+  },
+  {
+    "id": "hwtest",
+    "title": "Hardware Test Technician",
+    "company": "Olympic Avionics",
+    "location": "Everett, WA",
+    "remoteType": "onsite",
+    "salaryMin": 66000,
+    "salaryMax": 84000,
+    "postedDaysAgo": 6,
+    "description": "Test avionics assemblies on the bench.\n\n• Follow test procedures and record results\n• Use an oscilloscope, multimeter and power supply\n• Soldering and rework of PCB assemblies\n• Troubleshooting to component level"
+  },
+  {
+    "id": "qa-lead",
+    "title": "Senior QA Engineer",
+    "company": "Tidewater Health",
+    "location": "Seattle, WA",
+    "remoteType": "remote",
+    "salaryMin": 130000,
+    "salaryMax": 165000,
+    "postedDaysAgo": 11,
+    "description": "Set the test strategy for a patient scheduling product.\n\n• Manual testing and exploratory testing\n• Test automation with Selenium and Java\n• Mentoring two testers\n• Work with product on requirements and risk assessment\n\nAgile team using Jira and Confluence.",
+    "history": [
+      ["saved", 23],
+      ["applied", 22],
+      ["closed", 12]
+    ],
+    "notes": ["Rejected: wanted more Java."]
+  },
+  {
+    "id": "relia",
+    "title": "Reliability Test Engineer",
+    "company": "Skyline Battery",
+    "location": "Kent, WA",
+    "remoteType": "onsite",
+    "salaryMin": 102000,
+    "salaryMax": 134000,
+    "postedDaysAgo": 13,
+    "description": "Plan and run environmental testing on battery packs.\n\n• Vibration, thermal and humidity testing\n• Failure analysis and root cause reports\n• Test fixture design\n• Data analysis in Python and Excel",
+    "history": [
+      ["saved", 12],
+      ["applied", 11]
+    ],
+    "nextActionInDays": 5
+  },
+  {
+    "id": "ops",
+    "title": "Trust and Safety Data Analyst",
+    "company": "Lantern Social",
+    "location": "Remote",
+    "remoteType": "remote",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDaysAgo": 7,
+    "description": "Review content moderation decisions and find patterns.\n\n• SQL and Tableau\n• Write clear documentation\n• Labeling audits and data quality"
+  },
+  {
+    "id": "game",
+    "title": "Game QA Tester",
+    "company": "Moss Giant Games",
+    "location": "Kirkland, WA",
+    "remoteType": "onsite",
+    "salaryMin": 45000,
+    "salaryMax": 58000,
+    "postedDaysAgo": 2,
+    "description": "Play builds every day and find what breaks.\n\n• Exploratory testing and regression testing on console and PC\n• Bug reports with steps to reproduce in Jira\n• Compatibility testing across controllers and displays"
+  },
+  {
+    "id": "firm",
+    "title": "Firmware Test Engineer",
+    "company": "Cascade Wireless",
+    "location": "Redmond, WA",
+    "remoteType": "hybrid",
+    "salaryMin": 118000,
+    "salaryMax": 149000,
+    "postedDaysAgo": 9,
+    "description": "Test Bluetooth and Wi-Fi firmware.\n\n• Python automation with pytest\n• Debugging over UART and JTAG\n• RF testing with lab equipment\n• Regression testing in Jenkins\n• Embedded Linux",
+    "history": [
+      ["saved", 37],
+      ["applied", 36],
+      ["interviewing", 29],
+      ["closed", 18]
+    ],
+    "notes": ["Withdrew: commute too long."]
+  },
+  {
+    "id": "gov",
+    "title": "Test and Evaluation Specialist",
+    "company": "Puget Sound Naval Works",
+    "location": "Bremerton, WA",
+    "remoteType": "onsite",
+    "salaryMin": 89000,
+    "salaryMax": 116000,
+    "postedDaysAgo": 15,
+    "description": "Evaluate shipboard electronics before delivery.\n\n• Write test procedures and reports\n• Compliance with safety standards\n• Verification of repaired systems\n• Schematics and troubleshooting"
+  },
+  {
+    "id": "support",
+    "title": "Technical Support Engineer",
+    "company": "Bluegate Cloud",
+    "location": "Remote (US)",
+    "remoteType": "remote",
+    "salaryMin": 72000,
+    "salaryMax": 95000,
+    "postedDaysAgo": 10,
+    "description": "Help customers solve problems with our storage product.\n\n• Linux, networking and VPN troubleshooting\n• Write internal documentation\n• Reproduce bugs and report them to engineering"
+  },
+  {
+    "id": "ml",
+    "title": "Machine Learning Engineer",
+    "company": "Fernhill AI",
+    "location": "Seattle, WA",
+    "remoteType": "hybrid",
+    "salaryMin": 165000,
+    "salaryMax": 215000,
+    "postedDaysAgo": 5,
+    "description": "Train and serve ranking models.\n\n• PyTorch and Python\n• Kubernetes, Docker and AWS\n• Spark data pipelines\n• Statistics and experiment design"
+  },
+  {
+    "id": "unpaid",
+    "title": "QA Tester (Internship)",
+    "company": "Gather Round Apps",
+    "location": "Remote",
+    "remoteType": "remote",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDaysAgo": 3,
+    "description": "Unpaid internship testing a mobile app on Android and iOS. Hidden by the default exclude terms."
+  }
+]

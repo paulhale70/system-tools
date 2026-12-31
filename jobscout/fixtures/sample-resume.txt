@@ -1,0 +1,22 @@
+Jordan Sample
+QA Engineer | Seattle, WA
+
+SUMMARY
+Quality engineer with six years testing consumer hardware and the software around it. Writes clear test plans,
+automates the repetitive parts in Python and tracks failures to the root cause.
+
+SKILLS
+Test plans, test cases, manual testing, exploratory testing, regression testing, functional testing, test automation
+Python, pytest, SQL, Bash, Git, Jenkins, CI/CD, Linux, Windows
+Hardware, firmware, Bluetooth, Wi-Fi, USB, UART, multimeter, oscilloscope, test equipment, test fixtures
+Jira, Confluence, TestRail, Excel, Google Sheets, documentation, Agile
+
+EXPERIENCE
+QA Engineer, Example Devices
+- Wrote test plans and test cases for two generations of a connected home device.
+- Built a pytest suite that cut each firmware regression run from three days to four hours.
+- Reported and triaged defects in Jira, and worked with firmware engineers on root cause analysis.
+
+Test Technician, Sample Labs
+- Ran validation and reliability testing on the bench and recorded results.
+- Labeled image and audio data for a pilot machine learning project, following written annotation guidelines.
