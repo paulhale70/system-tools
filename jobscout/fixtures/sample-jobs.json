@@ -125,11 +125,11 @@
     "remoteType": "onsite",
     "salaryMin": 102000,
     "salaryMax": 134000,
-    "postedDaysAgo": 13,
+    "postedDaysAgo": 6,
     "description": "Plan and run environmental testing on battery packs.\n\n• Vibration, thermal and humidity testing\n• Failure analysis and root cause reports\n• Test fixture design\n• Data analysis in Python and Excel",
     "history": [
-      ["saved", 12],
-      ["applied", 11]
+      ["saved", 2],
+      ["applied", 1]
     ],
     "nextActionInDays": 5
   },

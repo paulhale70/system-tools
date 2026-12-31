@@ -1,0 +1,48 @@
+appId: com.paulhale.jobscout
+productName: JobScout
+copyright: Copyright © 2026 Paul Hale
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!node_modules/better-sqlite3/{deps,src,binding.gyp}'
+  - '!**/*.{map,d.ts,md}'
+# better-sqlite3 ships ready-made binaries for every platform, so nothing is compiled here.
+npmRebuild: false
+asarUnpack:
+  - node_modules/better-sqlite3/prebuilds/**
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+electronLanguages: [en-US, en]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  resetAdHocDarwinSignature: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  files:
+    - '!node_modules/better-sqlite3/prebuilds/{darwin,linux}*'
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  # Uninstalling keeps your listings, notes and resumes.
+  deleteAppDataOnUninstall: false
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  files:
+    - '!node_modules/better-sqlite3/prebuilds/{win32,linux}*'
+linux:
+  category: Office
+  target:
+    - target: AppImage
+      arch: [x64]
+  files:
+    - '!node_modules/better-sqlite3/prebuilds/{win32,darwin}*'

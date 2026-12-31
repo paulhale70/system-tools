@@ -28,7 +28,6 @@ const dataFolder = customFolder ?? join(app.getPath('appData'), app.isPackaged ?
 mkdirSync(dataFolder, { recursive: true });
 app.setPath('userData', dataFolder);
 app.setAppUserModelId('com.paulhale.jobscout');
-app.enableSandbox();
 
 let window: BrowserWindow | null = null;
 

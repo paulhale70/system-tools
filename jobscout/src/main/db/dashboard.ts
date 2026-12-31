@@ -66,7 +66,7 @@ export function dashboard(db: Database, now = new Date()): DashboardData {
     });
   }
 
-  const keywordCounts = new Map<string, number>();
+  const keywords = new Map<string, CountRow>();
   const matched = db
     .prepare(
       'SELECT matched_terms FROM scores WHERE resume_id = (SELECT id FROM resumes WHERE is_default = 1)',
@@ -76,8 +76,12 @@ export function dashboard(db: Database, now = new Date()): DashboardData {
   for (const json of matched)
     for (const t of JSON.parse(json) as ScoredTerm[])
       if (t.kind !== 'word') {
-        const term = t.term.toLowerCase();
-        keywordCounts.set(term, (keywordCounts.get(term) ?? 0) + 1);
+        const key = t.term.toLowerCase();
+        const row = keywords.get(key) ?? { label: t.term, count: 0 };
+        // Skills carry their usual capitals (SQL), plain title words do not.
+        if (t.term !== key) row.label = t.term;
+        row.count++;
+        keywords.set(key, row);
       }
 
   return {
@@ -90,8 +94,7 @@ export function dashboard(db: Database, now = new Date()): DashboardData {
       label: STATUS_LABELS[s],
       count: ranks.filter((r) => r >= RANK[s]).length,
     })),
-    topKeywords: [...keywordCounts]
-      .map(([label, count]) => ({ label, count }))
+    topKeywords: [...keywords.values()]
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
       .slice(0, 10),
     sources: (
