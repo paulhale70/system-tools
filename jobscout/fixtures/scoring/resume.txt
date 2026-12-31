@@ -1,0 +1,5 @@
+Jordan Sample
+QA Engineer, Seattle, WA
+
+Wrote test plans and test cases for consumer hardware. Automated regression tests in Python with pytest.
+Reported defects, traced root causes with firmware engineers, and maintained Linux test benches.

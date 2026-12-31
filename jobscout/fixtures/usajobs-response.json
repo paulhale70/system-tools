@@ -1,0 +1,41 @@
+{
+  "SearchResult": {
+    "SearchResultCount": 2,
+    "SearchResultItems": [
+      {
+        "MatchedObjectId": "800000001",
+        "MatchedObjectDescriptor": {
+          "PositionTitle": "Test Engineer",
+          "PositionURI": "https://www.usajobs.gov/job/800000001",
+          "PositionLocationDisplay": "Multiple Locations",
+          "PositionLocation": [
+            { "LocationName": "Bremerton, Washington" },
+            { "LocationName": "Keyport, Washington" }
+          ],
+          "OrganizationName": "Naval Sea Systems Command",
+          "PositionRemuneration": [
+            { "MinimumRange": "90000.0", "MaximumRange": "117000.0", "RateIntervalCode": "PA" }
+          ],
+          "PublicationStartDate": "2026-05-01T00:00:00.0000",
+          "QualificationSummary": "One year of specialized experience.",
+          "UserArea": {
+            "Details": {
+              "JobSummary": "Test ship systems.",
+              "MajorDuties": ["Write test plans"],
+              "RemoteIndicator": false
+            }
+          }
+        }
+      },
+      {
+        "MatchedObjectId": 800000002,
+        "MatchedObjectDescriptor": {
+          "PositionTitle": "Data Technician",
+          "PositionLocationDisplay": "Anywhere in the U.S. (remote job)",
+          "PositionRemuneration": [{ "MinimumRange": "20", "MaximumRange": "30", "RateIntervalCode": "PH" }],
+          "UserArea": { "Details": { "MajorDuties": "Label data", "RemoteIndicator": true } }
+        }
+      }
+    ]
+  }
+}

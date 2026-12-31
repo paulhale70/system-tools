@@ -19,6 +19,7 @@ is a separate app, so it now has its own repository:
 | [`desktop/`](desktop/) | **The standalone `.exe`**, for PCs without Claude. WPF / .NET 8 GUI with run controls, history and report viewer, the dashboard, in-app diff, plugin browser, scheduled runs and update checker. Publishes as one self-contained `.exe`. |
 | [`diagnostics/`](diagnostics/) | The engine. PowerShell scripts that collect system state into a styled HTML report with trend tracking, plain-English fix suggestions, and a comparison tool for two runs. Bundled into the app; also usable on their own (e.g. the emailable `run-diagnostics.bat`). |
 | [`web/`](web/) | The dashboard (Overview / History / Trends / Recurring). One HTML file: it is the app's **Dashboard** tab, and still works standalone in any browser via drag-and-drop. |
+| [`jobscout/`](jobscout/) | **JobScout**, a separate desktop app for searching, tracking and scoring job listings (Electron). It shares nothing with System-tools. |
 
 ## When to use which
 

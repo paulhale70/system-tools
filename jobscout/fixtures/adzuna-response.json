@@ -1,0 +1,35 @@
+{
+  "__CLASS__": "Adzuna::API::Response::JobSearchResults",
+  "count": 3,
+  "results": [
+    {
+      "__CLASS__": "Adzuna::API::Response::Job",
+      "id": "4400000001",
+      "title": "<strong>QA</strong> <strong>Engineer</strong>",
+      "description": "Write test plans &amp; automate hardware tests in Python. Track defects in Jira…",
+      "created": "2026-05-04T18:07:39Z",
+      "redirect_url": "https://www.adzuna.com/land/ad/4400000001",
+      "salary_min": 95000.5,
+      "salary_max": 120000,
+      "salary_is_predicted": "0",
+      "company": { "display_name": "Live Listing Labs" },
+      "location": {
+        "area": ["US", "Washington", "King County", "Seattle"],
+        "display_name": "Seattle, King County"
+      }
+    },
+    {
+      "id": "4400000002",
+      "title": "Validation Engineer (Remote)",
+      "description": "Validate things.",
+      "created": "2026-05-03T00:00:00Z",
+      "redirect_url": "javascript:alert(1)",
+      "salary_min": 81234,
+      "salary_max": 81234,
+      "salary_is_predicted": "1",
+      "company": {},
+      "location": { "area": ["US"], "display_name": "US" }
+    },
+    { "id": "4400000003", "description": "No title, so it is skipped" }
+  ]
+}
