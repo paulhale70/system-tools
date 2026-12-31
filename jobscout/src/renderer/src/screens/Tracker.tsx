@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { STATUSES, STATUS_LABELS, type JobSummary, type Status } from '@shared/types';
 import { Dialog } from '../components/Dialog';
 import { JobPanel } from '../components/JobPanel';
@@ -33,6 +33,14 @@ export function Tracker() {
     say(`Moved ${job.title} to ${STATUS_LABELS[status]}.`);
   };
 
+  /** Browsers want both dragenter and dragover accepted; with only one, a quick drop can be refused. */
+  const accept = (e: DragEvent, status: Status) => {
+    if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setOver(status);
+  };
+
   return (
     <>
       <p className="note">
@@ -47,12 +55,8 @@ export function Tracker() {
               key={status}
               className={over === status ? 'column over' : 'column'}
               aria-label={STATUS_LABELS[status]}
-              onDragOver={(e) => {
-                if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                setOver(status);
-              }}
+              onDragEnter={(e) => accept(e, status)}
+              onDragOver={(e) => accept(e, status)}
               onDragLeave={(e) => {
                 if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null);
               }}
