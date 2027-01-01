@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { CountRow, DashboardData } from '@shared/types';
+import { DailyRunCard } from '../components/DailyRunCard';
 import { dateTime } from '../format';
 import { api, ask, useStore } from '../store';
 
@@ -41,6 +42,7 @@ export function Dashboard() {
         <Stat label="Interviewing now" value={data.interviewing} />
       </div>
       <p className="note">Weeks start on Monday.</p>
+      <DailyRunCard />
       <div className="charts">
         <ChartCard
           title="Applications by week"

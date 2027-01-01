@@ -146,13 +146,20 @@ describe('Scheduler', () => {
     const run = vi.fn(async (s: { id: number }) =>
       store.searches.recordRun(s.id, [], new Date(now).toISOString()),
     );
+    const daily = vi.fn(async () => undefined);
     const scheduler = new Scheduler(
       store,
       run,
       () => canRun,
+      daily,
       () => now,
     );
-    return { run, tick: () => scheduler.tick(), advance: (hours: number) => (now += hours * 3_600_000) };
+    return {
+      run,
+      daily,
+      tick: () => scheduler.tick(),
+      advance: (hours: number) => (now += hours * 3_600_000),
+    };
   };
 
   it('runs each search every N hours', async () => {
@@ -173,6 +180,9 @@ describe('Scheduler', () => {
     await noKeys.tick();
     expect(off.run).not.toHaveBeenCalled();
     expect(noKeys.run).not.toHaveBeenCalled();
+    // Turning off the repeated searches leaves the daily run alone.
+    expect(off.daily).toHaveBeenCalledTimes(1);
+    expect(noKeys.daily).not.toHaveBeenCalled();
   });
 });
 

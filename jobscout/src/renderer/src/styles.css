@@ -252,7 +252,10 @@ legend,
   white-space: normal;
   margin-top: 10px;
 }
-.inline.spread input {
+.inline.spread input[type='time'] {
+  width: auto;
+}
+.inline.spread input[type='number'] {
   width: 84px;
   flex: none;
 }
@@ -473,6 +476,10 @@ summary {
   font-weight: 600;
   color: inherit;
   white-space: nowrap;
+}
+.path {
+  overflow-wrap: anywhere;
+  margin: 0 0 10px;
 }
 .sort:hover {
   color: var(--accent);
@@ -705,6 +712,9 @@ td.date {
 .stat span {
   font-size: 13px;
   color: var(--muted);
+}
+.daily {
+  margin-bottom: 18px;
 }
 .charts {
   display: grid;

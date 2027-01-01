@@ -43,6 +43,11 @@ export const settingsSchema = z.object({
   autoRun: z.boolean(),
   autoRunHours: z.number().int().min(1).max(168),
   notifyThreshold: z.number().int().min(0).max(100),
+  dailyRun: z.boolean(),
+  /** Local time, 24-hour. */
+  dailyTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a time such as 07:00'),
+  /** Null means the default folder. Only the folder dialog changes it; `settings.save` ignores it. */
+  dailyFolder: z.string().min(1).max(4096).nullable(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -65,6 +70,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoRun: false,
   autoRunHours: 6,
   notifyThreshold: 70,
+  dailyRun: true,
+  dailyTime: '07:00',
+  dailyFolder: null,
 };
 
 export const queryFromProfile = (p: SearchProfile): SearchQuery => ({
@@ -110,6 +118,8 @@ export const savedSearchSchema = z.object({
   query: searchQuerySchema,
   createdAt: z.string(),
   lastRunAt: z.string().nullable(),
+  /** Included in the daily run. */
+  enabled: z.boolean(),
 });
 export type SavedSearch = z.infer<typeof savedSearchSchema>;
 
@@ -132,6 +142,7 @@ export const requestSchemas = {
   'searches.save': z.object({ name: nameField, query: searchQuerySchema }),
   'searches.delete': z.object({ id }),
   'searches.run': z.object({ id }),
+  'searches.setEnabled': z.object({ id, enabled: z.boolean() }),
   'resumes.list': z.undefined(),
   'resumes.save': z.object({
     id: id.nullable(),
@@ -141,6 +152,11 @@ export const requestSchemas = {
   'resumes.setDefault': z.object({ id }),
   'resumes.delete': z.object({ id }),
   'dashboard.get': z.undefined(),
+  'daily.status': z.undefined(),
+  'daily.run': z.undefined(),
+  'daily.openFolder': z.undefined(),
+  'daily.chooseFolder': z.undefined(),
+  'daily.useDefaultFolder': z.undefined(),
   'settings.get': z.undefined(),
   'settings.save': settingsSchema,
   'secrets.set': z.object({ name: z.enum(SECRET_NAMES), value: z.string().trim().min(1).max(500) }),

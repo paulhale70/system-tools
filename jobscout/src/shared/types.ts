@@ -111,6 +111,8 @@ export interface SourceOutcome {
   source: LiveSourceId;
   found: number;
   added: number;
+  /** Listings that were already stored, or that this search returned twice. */
+  duplicates: number;
   error: { kind: SourceErrorKind; message: string } | null;
 }
 
@@ -119,6 +121,40 @@ export interface SearchRun {
   /** Every stored job this run returned, new or already known. */
   jobIds: number[];
   addedIds: number[];
+}
+
+/** What started a daily run: the app's own clock, the `daily` command, or the Run now button. */
+export type DailyTrigger = 'schedule' | 'command' | 'manual';
+export interface DailyProblem {
+  /** Null when the problem is not one source's. */
+  source: LiveSourceId | null;
+  kind: SourceErrorKind | 'file' | 'setup';
+  /** Names the source, so it can be shown alone. */
+  message: string;
+}
+export interface DailyRun {
+  id: number;
+  /** The local date the run started, which names its file. */
+  date: string;
+  trigger: DailyTrigger;
+  startedAt: string;
+  endedAt: string | null;
+  /** `partial`: at least one source failed and at least one gave results. */
+  status: 'running' | 'ok' | 'partial' | 'failed';
+  searches: number;
+  found: number;
+  added: number;
+  duplicates: number;
+  problems: DailyProblem[];
+  file: string | null;
+}
+export interface DailyStatus {
+  /** Newest first. */
+  runs: DailyRun[];
+  folder: string;
+  time: string;
+  /** Why no automatic run will happen while the app is open, if so. */
+  blocked: 'off' | 'no_searches' | 'no_keys' | null;
 }
 
 export interface CountRow {

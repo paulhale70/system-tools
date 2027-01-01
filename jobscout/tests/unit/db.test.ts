@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS } from '@shared/schemas';
 import { Store } from '../../src/main/db';
 import { weekStart } from '../../src/main/db/dashboard';
 import { migrate, MIGRATIONS } from '../../src/main/db/migrations';
+import { SearchesRepo } from '../../src/main/db/searches';
 import { loadSample, removeSample } from '../../src/main/sample';
 import { job, listing, noProfile, query } from './helpers';
 
@@ -55,6 +56,16 @@ describe('migrations', () => {
     second.close();
     expect(readdirSync(dir)).toEqual(['a.db']);
   });
+});
+
+it('keeps searches saved before the daily run existed, and includes them in it', () => {
+  const db = new Database(':memory:');
+  migrate(db, MIGRATIONS.slice(0, 1));
+  db.prepare(`INSERT INTO searches (name, query, created_at) VALUES ('Old', ?, '2026-01-01')`).run(
+    JSON.stringify(listing().query),
+  );
+  migrate(db);
+  expect(new SearchesRepo(db).list()).toMatchObject([{ name: 'Old', enabled: true }]);
 });
 
 describe('deduplication', () => {

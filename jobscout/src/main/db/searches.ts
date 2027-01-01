@@ -8,9 +8,12 @@ interface Row {
   query: string;
   createdAt: string;
   lastRunAt: string | null;
+  enabled: number;
 }
-const SELECT = 'SELECT id, name, query, created_at AS createdAt, last_run_at AS lastRunAt FROM searches';
-const toSearch = (r: Row): SavedSearch => savedSearchSchema.parse({ ...r, query: JSON.parse(r.query) });
+const SELECT =
+  'SELECT id, name, query, created_at AS createdAt, last_run_at AS lastRunAt, enabled FROM searches';
+const toSearch = (r: Row): SavedSearch =>
+  savedSearchSchema.parse({ ...r, query: JSON.parse(r.query), enabled: r.enabled === 1 });
 
 export class SearchesRepo {
   constructor(private readonly db: Database) {}
@@ -37,6 +40,11 @@ export class SearchesRepo {
 
   delete(id: number): void {
     this.db.prepare('DELETE FROM searches WHERE id = ?').run(id);
+  }
+
+  /** Whether the daily run includes this search. */
+  setEnabled(id: number, enabled: boolean): void {
+    this.db.prepare('UPDATE searches SET enabled = ? WHERE id = ?').run(enabled ? 1 : 0, id);
   }
 
   recordRun(searchId: number | null, outcomes: SourceOutcome[], now = new Date().toISOString()): void {

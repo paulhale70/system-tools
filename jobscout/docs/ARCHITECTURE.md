@@ -7,7 +7,7 @@ renderer (React, sandboxed)          preload                main process (Node)
                                  request                 |
                                                          +-- db/        SQLite repositories, migrations
                                                          +-- sources/   Adzuna, USAJobs, manual import
-                                                         +-- scheduler, secrets, transfer
+                                                         +-- daily, scheduler, secrets, transfer
         src/shared: types, Zod schemas, places, text and scoring. No Node, no Electron.
 ```
 
@@ -34,6 +34,7 @@ Tables beyond the original specification, and why:
 | `status_events` | `job_status` keeps only the current status; weekly charts and the funnel need the history |
 | `search_runs` | Search activity on the dashboard, with failures |
 | `settings` | Profile, theme, automation. Never keys |
+| `daily_runs` | The log of daily runs: times, counts, problems, and which listings each one added |
 
 **Migrations.** `db/migrations.ts` is a list of SQL scripts; `PRAGMA user_version` counts how many have run. To change
 the schema, add one to the end and never edit an old one. Each runs in a transaction, the file is copied to
@@ -59,9 +60,22 @@ a source returned are not held to the keyword and place filters again: it matche
 Sources run side by side and fail separately. `sources/http.ts` limits requests per minute, times out after 20 seconds,
 and retries network errors, 429 and 5xx answers up to three times with exponential backoff and jitter.
 
+## The daily run
+
+`daily.ts` does the whole run: searches, file and log entry. The app's clock (`scheduler.ts`), the **Run now** button and
+the `daily` command all call it. The command is the app itself started with the word `daily`: it opens no window, but it
+is still Electron, because only Electron can decrypt the saved keys.
+
+Only one JobScout can use a data folder at a time. If the app is open, the command hands the run to it and leaves. If
+someone opens the app during a run by command, that same process opens the window and stays.
+
+`settings.save` ignores the export folder, and only the folder dialog changes it. The page can therefore never choose a
+path that the main process writes to or opens.
+
 ## Tests
 
 - `tests/unit` runs in plain Node against in-memory databases, a fake clock and canned answers.
 - `tests/e2e` drives the real app, each test with its own data folder. `live.spec.ts` points the Adzuna adapter at a
-  local server through `JOBSCOUT_ADZUNA_URL`, which packaged builds ignore. `quality.spec.ts` runs axe's WCAG A and AA
+  local server through `JOBSCOUT_ADZUNA_URL`, which packaged builds ignore. `daily.spec.ts` does the same for both sources
+  (`JOBSCOUT_USAJOBS_URL`) and runs the real `daily` command. `quality.spec.ts` runs axe's WCAG A and AA
   rules on every screen in both themes.

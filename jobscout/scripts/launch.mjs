@@ -1,6 +1,9 @@
 /**
  * Opens JobScout from this folder: installs and builds first when something changed, then starts the app and leaves.
  * Double-click JobScout.cmd on Windows, or run `npm run launch` anywhere. Unlike `npm run dev`, it uses your real data.
+ *
+ * `npm run daily` comes here too, with `daily`: that does the daily run with no window, waits for it, and passes on its
+ * exit code. See docs/DAILY_RUN.md.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -72,16 +75,39 @@ function prepare() {
   }
 }
 
+function environment() {
+  const env = { ...process.env };
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.ELECTRON_RENDERER_URL;
+  return env;
+}
+
+function daily(options) {
+  // cron has no display, and Chromium will not start without one unless told to do without.
+  const noDisplay = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+  const args = [
+    ...(noDisplay ? ['--ozone-platform=headless', '--disable-gpu'] : []),
+    ...options,
+    root,
+    'daily',
+    '--real-data',
+  ];
+  const { status, error } = spawnSync(require('electron'), args, {
+    cwd: root,
+    env: environment(),
+    stdio: 'inherit',
+  });
+  if (error) throw new Error(`JobScout could not be started, or was blocked: ${error.message}`);
+  process.exitCode = status ?? 1;
+}
+
 /** Starts the app on its own, and stays just long enough to report one that fails at once. */
 function start() {
   mkdirSync(dirname(LOG), { recursive: true });
   const log = openSync(LOG, 'w');
-  const env = { ...process.env };
-  delete env.ELECTRON_RUN_AS_NODE;
-  delete env.ELECTRON_RENDERER_URL;
   const child = spawn(require('electron'), [...process.argv.slice(2), root, '--real-data'], {
     cwd: root,
-    env,
+    env: environment(),
     detached: true,
     stdio: ['ignore', log, log],
   });
@@ -111,8 +137,12 @@ try {
       `JobScout needs Node.js 22.12 or later, and this is ${process.versions.node}. Get it from https://nodejs.org`,
     );
   prepare();
-  console.log('Starting JobScout...');
-  await start();
+  const options = process.argv.slice(2);
+  if (options[0] === 'daily') daily(options.slice(1));
+  else {
+    console.log('Starting JobScout...');
+    await start();
+  }
 } catch (error) {
   console.error(`\n${error.message}`);
   process.exitCode = 1;

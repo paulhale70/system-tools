@@ -216,6 +216,19 @@ function SavedSearches({ filters }: { filters: SearchQuery }) {
                 {s.lastRunAt ? `Last run ${dateTime(s.lastRunAt)}` : 'Not run yet'}
               </span>
             </span>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={s.enabled}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setList(list.map((other) => (other.id === s.id ? { ...other, enabled } : other)));
+                  // Reading the list again puts the box back if this failed.
+                  void attempt(() => ask(api.searches.setEnabled({ id: s.id, enabled }))).then(load);
+                }}
+              />
+              Include in the daily run<span className="sr">: {s.name}</span>
+            </label>
             <span className="bar">
               <button
                 className="small"

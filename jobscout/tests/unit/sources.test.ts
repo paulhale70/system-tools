@@ -205,8 +205,14 @@ describe('runSearch', () => {
       query(),
     );
     expect(run.outcomes).toEqual([
-      { source: 'adzuna', found: 1, added: 1, error: { kind: 'rate_limit', message: 'Limit' } },
-      { source: 'usajobs', found: 2, added: 1, error: null },
+      {
+        source: 'adzuna',
+        found: 1,
+        added: 1,
+        duplicates: 0,
+        error: { kind: 'rate_limit', message: 'Limit' },
+      },
+      { source: 'usajobs', found: 2, added: 1, duplicates: 0, error: null },
     ]);
     expect(run.addedIds).toHaveLength(2);
     expect(store.dashboard().recentRuns).toHaveLength(2);

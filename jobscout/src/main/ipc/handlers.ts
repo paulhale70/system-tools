@@ -1,10 +1,12 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app, dialog, nativeTheme, shell, type BrowserWindow, type FileFilter } from 'electron';
 import type { FileResult, Handlers, ImportResult } from '@shared/api';
 import type { SavedSearch, SearchQuery } from '@shared/schemas';
 import type { AppInfo, Job, SearchRun } from '@shared/types';
+import type { DailyRunner } from '../daily';
 import type { Store } from '../db';
+import { localDay } from '../dates';
 import { loadSample, removeSample } from '../sample';
 import type { Secrets } from '../secrets';
 import { ManualImportSource } from '../sources/manual';
@@ -17,12 +19,8 @@ export interface Context {
   window: () => BrowserWindow | null;
   search: (query: SearchQuery) => Promise<SearchRun>;
   runSaved: (search: SavedSearch) => Promise<SearchRun>;
+  daily: DailyRunner;
 }
-
-const stamp = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 export function createHandlers(ctx: Context): Handlers {
   const { store, secrets } = ctx;
@@ -116,6 +114,10 @@ export function createHandlers(ctx: Context): Handlers {
       if (!search) throw new Error('That saved search no longer exists.');
       return ctx.runSaved(search);
     },
+    'searches.setEnabled': ({ id, enabled }) => {
+      store.searches.setEnabled(id, enabled);
+      return null;
+    },
 
     'resumes.list': () => store.resumes.list(),
     'resumes.save': (input) => store.resumes.save(input),
@@ -129,10 +131,35 @@ export function createHandlers(ctx: Context): Handlers {
     },
 
     'dashboard.get': () => store.dashboard(),
+    'daily.status': () => ctx.daily.status(),
+    'daily.run': () => ctx.daily.run('manual'),
+    'daily.openFolder': async () => {
+      // The interface never names a folder. Creating it first also proves it is one, and not a program.
+      const folder = ctx.daily.folder();
+      mkdirSync(folder, { recursive: true });
+      const problem = await shell.openPath(folder);
+      if (problem) throw new Error(`Could not open ${folder}: ${problem}`);
+      return null;
+    },
+    'daily.chooseFolder': async () => {
+      const options = {
+        title: 'Folder for the daily CSV files',
+        defaultPath: ctx.daily.folder(),
+        properties: ['openDirectory' as const, 'createDirectory' as const],
+      };
+      const win = ctx.window();
+      const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      const settings = store.settings.get();
+      const folder = result.filePaths[0];
+      return result.canceled || !folder
+        ? settings
+        : store.settings.save({ ...settings, dailyFolder: folder });
+    },
+    'daily.useDefaultFolder': () => store.settings.save({ ...store.settings.get(), dailyFolder: null }),
     'settings.get': () => store.settings.get(),
     'settings.save': (settings) => {
       nativeTheme.themeSource = settings.theme;
-      return store.settings.save(settings);
+      return store.settings.save({ ...settings, dailyFolder: store.settings.get().dailyFolder });
     },
 
     'secrets.set': async ({ name, value }) => {
@@ -152,9 +179,11 @@ export function createHandlers(ctx: Context): Handlers {
     'data.loadSample': () => loadSample(store),
     'data.removeSample': () => removeSample(store),
     'data.exportCsv': () =>
-      exportTo(`jobscout-${stamp()}.csv`, { name: 'CSV', extensions: ['csv'] }, () => exportCsv(store)),
+      exportTo(`jobscout-${localDay()}.csv`, { name: 'CSV', extensions: ['csv'] }, () => exportCsv(store)),
     'data.exportJson': () =>
-      exportTo(`jobscout-${stamp()}.json`, { name: 'JSON', extensions: ['json'] }, () => exportJson(store)),
+      exportTo(`jobscout-${localDay()}.json`, { name: 'JSON', extensions: ['json'] }, () =>
+        exportJson(store),
+      ),
     'data.importJson': async (): Promise<FileResult> => {
       const options = {
         title: 'Import a JobScout export',
@@ -168,7 +197,7 @@ export function createHandlers(ctx: Context): Handlers {
       return { path, count: importJson(store, readFileSync(path, 'utf8')) };
     },
     'data.backup': async () => {
-      const path = await savePath('Back up all data', `jobscout-backup-${stamp()}.db`, {
+      const path = await savePath('Back up all data', `jobscout-backup-${localDay()}.db`, {
         name: 'JobScout database',
         extensions: ['db'],
       });

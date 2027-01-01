@@ -1,5 +1,15 @@
 import type { Input, Method, SavedSearch, Settings } from './schemas';
-import type { AppInfo, DashboardData, JobDetail, JobPage, JobSummary, Resume, SearchRun } from './types';
+import type {
+  AppInfo,
+  DailyRun,
+  DailyStatus,
+  DashboardData,
+  JobDetail,
+  JobPage,
+  JobSummary,
+  Resume,
+  SearchRun,
+} from './types';
 
 /** What a file dialog action did. `path` is null when the user cancelled. */
 export interface FileResult {
@@ -30,11 +40,17 @@ export interface Outputs {
   'searches.save': SavedSearch;
   'searches.delete': null;
   'searches.run': SearchRun;
+  'searches.setEnabled': null;
   'resumes.list': Resume[];
   'resumes.save': Resume;
   'resumes.setDefault': null;
   'resumes.delete': null;
   'dashboard.get': DashboardData;
+  'daily.status': DailyStatus;
+  'daily.run': DailyRun;
+  'daily.openFolder': null;
+  'daily.chooseFolder': Settings;
+  'daily.useDefaultFolder': Settings;
   'settings.get': Settings;
   'settings.save': Settings;
   'secrets.set': AppInfo;

@@ -6,7 +6,7 @@ import { passesProfile } from './db/jobs';
 const HOUR = 3_600_000;
 const CHECK_EVERY = 60_000;
 
-/** Runs saved searches every N hours while the app is open, if that is turned on. */
+/** While the app is open: the daily run, then saved searches every N hours if that is turned on. */
 export class Scheduler {
   private timer: NodeJS.Timeout | undefined;
   private busy = false;
@@ -16,11 +16,15 @@ export class Scheduler {
     /** Records the run time itself, so a search that fails waits its turn like any other. */
     private readonly run: (search: SavedSearch) => Promise<unknown>,
     private readonly canRun: () => boolean,
+    /** Goes first: listings another search has already stored are no longer new to the daily file. */
+    private readonly runDailyIfDue: () => Promise<unknown>,
     private readonly now: () => number = Date.now,
   ) {}
 
   start(): void {
+    if (this.timer) return;
     this.timer = setInterval(() => void this.tick(), CHECK_EVERY);
+    void this.tick();
   }
 
   stop(): void {
@@ -31,8 +35,10 @@ export class Scheduler {
     if (this.busy) return;
     this.busy = true;
     try {
+      if (!this.canRun()) return;
+      await this.runDailyIfDue();
       const { autoRun, autoRunHours } = this.store.settings.get();
-      if (!autoRun || !this.canRun()) return;
+      if (!autoRun) return;
       const due = this.store.searches
         .list()
         .filter((s) => s.lastRunAt === null || this.now() - Date.parse(s.lastRunAt) >= autoRunHours * HOUR);
