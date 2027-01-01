@@ -13,16 +13,16 @@ The pages sit under six sections: Home, Health, Fix, Network, Reports and Settin
 | **Home** | One overall status with the most useful next step. Run diagnostics with live progress and output, what needs attention (new / seen before / cleared) with the fix, live processor, memory and disk use, Windows tools |
 | **Reports** | Every run, its findings, and each collected file readable in the app (CSV files as filterable tables) |
 | **Findings** | Every finding across all runs, with a chart by run |
-| **Solver** | Crashes and failed updates from the last 90 days, grouped by program and error code, with the usual reason and what to try first |
+| **Solver** | Crashes and failed updates from the last 90 days, grouped by program and error code, with the usual reason and what to try first. Notes the fixes you try, and two weeks later says whether they helped |
 | **Timeline** | App crashes, blue screens, Windows updates, drivers and installs over 90 days, with a clue when crashes began right after a change |
 | **Hardware** | Drive wear and temperature, battery capacity and memory. Also estimates when a drive will be full or a drive or battery worn out, from the daily readings and past runs. One reading a day is kept in `%LOCALAPPDATA%\SystemTools\hardware-history.json` |
 | **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
-| **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names |
+| **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names. **What's growing** keeps one look a week at the Windows drive, while the app is open, and shows which folders grew |
 | **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
 | **Security** | Antivirus, firewall, encryption, Windows updates, administrator accounts and permission prompts. What Windows doesn't report is shown as unknown, not as a problem |
 | **Backups** | File History, OneDrive folder backup and a few well-known backup programs, plus a button for backups you make yourself |
 | **App updates** | Newer versions of installed programs, through winget. Shows the commands and waits for an OK |
-| **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card |
+| **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card. **When the PC was busy** notes each time the processor stays busy for 3 minutes or more, and which programs caused it |
 | **Who's home** | Devices on your home network, whose they are, and who is home or away. Asks before the first check, and only checks networks you confirmed. **Identify devices** asks them what they are, over mDNS and UPnP. Kept in `%LOCALAPPDATA%\SystemTools\network.json` |
 | **Wi-Fi** | Signal, channels and how crowded they are, your access points, and nearby and saved networks |
 | **Bluetooth** | Paired devices, and nearby low energy gadgets on request |
@@ -38,7 +38,7 @@ The pages sit under six sections: Home, Health, Fix, Network, Reports and Settin
 | **Crash dumps** | Lists crash files, explains one, keeps earlier explanations |
 | **Bug report** | Your description plus system details, findings, a crash explanation and chosen files, with personal details hidden. Copy it, save a zip, or open a prefilled GitHub issue. Dump files are never included |
 | **Plugins** | Add, view, switch on or off, delete |
-| **Settings** | Weekly run, alerts, extra crash file and symbol folders |
+| **Settings** | App name, color and sections, administrator features on or off, weekly run, alerts, extra crash file and symbol folders |
 | **Self-test** | Tries each part of the app on this PC and gives a pass/fail list to copy, with personal details hidden |
 
 Ctrl+K searches findings, runs, crash files and Windows tools.
@@ -71,7 +71,7 @@ its owner). Ask Claude to "publish the pahate-overwatch app". The artifact's fil
 | `engine/sample-plugin.txt` | `diagnostics/plugins/_sample.ps1.disabled` |
 | `engine/oui.txt` | `app/data/oui.tsv` (device makers, from Wireshark's `manuf` list by way of homenet) |
 
-Declared capability: `{"desktop": {}}`. Republish after changing a script in
+Declared capabilities: `{"desktop": {}, "sample": {}}`. Republish after changing a script in
 `diagnostics/`, or the app keeps installing the old one.
 
 ## Other things it does
@@ -92,3 +92,17 @@ Android phone, raw Bluetooth advert recording, online maker lookups and the
 tshark cross-check. Use homenet for those. Wi-Fi details are read from `netsh`,
 so they need Windows in English, and Windows 11 only lists networks when
 Location is on for desktop apps.
+
+## Public edition
+
+`node app/build-public.mjs <output folder>` makes **Rigkeeper**, the same app
+for other people, from the same source. It differs in four ways:
+
+- The first start asks which sections to show, a name and a color.
+- Network scanning and administrator features are off until switched on.
+- It keeps its files in `%LOCALAPPDATA%\Rigkeeper`, so both can be installed.
+- No GitHub repository is filled in on the Bug report page.
+
+Both editions read the same run history (`diagnostics-history.json` in the
+user's folder). Publish the output folder as its own artifact, and build it
+again after every change to the app or to `diagnostics/`.

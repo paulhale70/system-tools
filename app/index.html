@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pahate-overwatch</title>
-<meta name="claude:search" content="A desktop app for looking after a Windows PC and home network. Runs a full diagnostic with a fix for each problem, solves crashes and failed updates, compares runs, tracks drive and battery health with forecasts, clears storage, manages startup programs and app updates, checks security and backups. Shows who is home, Wi-Fi, Bluetooth, which programs use the internet, an outage log for your provider, a room survey and packet captures (homenet). Weekly summary and bug report export. Also called System Tools. Six sections across the top, white with deep teal, light and dark.">
+<meta name="claude:search" content="A desktop app for looking after a Windows PC and home network. Runs a full diagnostic with a fix for each problem, solves crashes and failed updates, compares runs, tracks drive and battery health with forecasts, clears storage, manages startup programs and app updates, checks security and backups. Shows who is home, Wi-Fi, Bluetooth, which programs use the internet, an outage log for your provider, a room survey and packet captures. Logs what keeps the PC busy, shows which folders grow and whether a fix helped. Weekly summary and bug reports. Six sections across the top, light and dark.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}button[disabled]{o
 .go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.sm{min-height:34px;padding:4px 10px;font-size:13.5px}
 input[type=checkbox]{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none}
 label.c{display:flex;gap:9px;align-items:flex-start;padding:7px 0;cursor:pointer}label.c input{margin-top:3px}label.c small{display:block;color:var(--muted);font-size:13px}
-.num{width:84px}
+header:has(#tabs[hidden]){padding-bottom:18px}.num{width:84px}.sw{display:inline-flex;gap:7px;align-items:center;min-height:44px;padding-right:8px;cursor:pointer}.sw input{min-height:0;margin:0;accent-color:var(--accent)}.sw i{width:20px;height:20px;border-radius:50%}.warnp{background:var(--warn-soft);color:var(--warn);padding:9px 12px;border-radius:7px}
 section{border-top:2px solid var(--ink);padding:14px 0 26px}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 36px;align-items:start}
 .pane{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:28px;align-items:start}
@@ -83,14 +83,14 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
 </head>
 <body>
 <div id="gate">
-  <h1>pahate-overwatch</h1>
+  <h1 class="appn">pahate-overwatch</h1>
   <p id="gmsg">Loading…</p>
   <p><button class="go" id="gbtn" hidden></button> <button id="gman" hidden>Permission settings</button></p>
 </div>
 <div id="app" hidden>
 <header>
   <div class="top">
-    <div><h1>pahate-overwatch</h1><p id="where">Reading this PC…</p></div>
+    <div><h1 class="appn">pahate-overwatch</h1><p id="where">Reading this PC…</p></div>
     <div class="find"><input type="search" id="q" placeholder="Find a finding, run or tool (Ctrl+K)" aria-label="Find anything" autocomplete="off"><div id="hits" hidden></div></div>
   </div>
   <div class="facts" id="facts"></div>
@@ -139,7 +139,7 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
 <div data-view="updates" hidden><section><h2>App updates</h2><p class="note">Finds newer versions of your programs with Windows' own installer tool, winget. Updating can close a program that is open, so save your work first.</p>
   <div class="bar"><button class="go" id="upgo" disabled>Update the ticked apps…</button><button id="upstop" hidden>Stop after this one</button><button id="upre">Look for updates</button><span class="note" id="upst" role="status"></span></div><div id="upl"></div><pre id="upout" hidden tabindex="0" style="max-height:220px"></pre></section></div>
 <div data-view="slow" hidden><section><h2>Why is it slow?</h2><p class="note">Press Record while the PC is struggling and carry on using it. The app watches the processor, memory and drive, then names what held things up. It doesn't measure the graphics card.</p>
-  <div class="bar"><label>Record for <select id="slm"><option value="1">1 minute</option><option value="3" selected>3 minutes</option><option value="10">10 minutes</option></select></label><button class="go" id="slgo">Record</button><button id="slstop" hidden>Stop and show the result</button><span class="note" id="slst" role="status"></span></div><div class="prog" id="slp" hidden><i></i></div><div id="sll"></div></section></div>
+  <div class="bar"><label>Record for <select id="slm"><option value="1">1 minute</option><option value="3" selected>3 minutes</option><option value="10">10 minutes</option></select></label><button class="go" id="slgo">Record</button><button id="slstop" hidden>Stop and show the result</button><span class="note" id="slst" role="status"></span></div><div class="prog" id="slp" hidden><i></i></div><div id="sll"></div></section><section><h2>When the PC was busy</h2><label class="c"><input type="checkbox" id="buon"><span>Note when the processor stays busy for 3 minutes or more, and which programs caused it<small>Only while the app is open. It takes one small reading every 15 seconds.</small></span></label><label class="c"><input type="checkbox" id="butell"><span>Tell me when it happens</span></label><p id="bust" role="status"></p><div id="bul"></div></section></div>
 <div data-view="usage" hidden><section><h2>What's using the internet</h2><p class="note">Shows how much each program sends and receives, live. Traffic inside your home network counts too.</p><div class="bar"><button class="go" id="nugo">Start watching…</button><button id="nustop" hidden>Stop</button><span class="note" id="nust" role="status"></span></div><div id="nul"></div></section></div>
 <div data-view="outages" hidden><section><h2>Outage log</h2><label class="c"><input type="checkbox" id="ouon"><span>Record drops and slow spells while the app is open<small>Checks your router and 1.1.1.1 every 5 seconds, and 8.8.8.8 or a web connection if that fails.</small></span></label><label class="c"><input type="checkbox" id="outell"><span>Tell me when the internet comes back after a drop</span></label><p id="oust" role="status"></p><p id="ounewp" hidden><button id="ounew">Start a new log</button></p><div id="oul"></div><div class="bar"><button id="ourep">Report for my provider</button><button id="oucsv">Save as CSV</button></div></section></div>
 <div data-view="internet" hidden><section><h2>Internet check</h2><p class="note">Follows the connection outward, step by step, to find where it breaks. It contacts Cloudflare, Google and Microsoft test servers.</p><div class="bar"><button class="go" id="nego">Check the connection</button><span class="note" id="nest" role="status"></span></div><div id="nev"></div><div id="nel"></div></section></div>
@@ -169,7 +169,7 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
   <div id="fxlist"></div></section></div>
 <div data-view="storage" hidden><section><h2>What's filling the drive</h2>
   <div class="bar"><select id="sroot" aria-label="Where to look"></select><button class="go" id="sscan">Look</button><button id="sstop" hidden>Stop</button><span class="note" id="sscst" role="status"></span></div>
-  <div class="bar" id="crumb"></div><div id="slist"><p class="note">Choose a drive and press Look. A full drive can take a few minutes. Nothing is changed.</p></div></section><section id="sbigs" hidden><h2>Largest files</h2><div id="sbig"></div></section></div>
+  <div class="bar" id="crumb"></div><div id="slist"><p class="note">Choose a drive and press Look. A full drive can take a few minutes. Nothing is changed.</p></div></section><section><h2>What's growing</h2><label class="c"><input type="checkbox" id="gwauto"><span><span id="gwn">Once a week, look at the Windows drive by itself</span><small>Only while the app is open. It reads folder sizes and changes nothing.</small></span></label><div class="bar" id="gwp" hidden><label>Since <select id="gwf"></select></label></div><p class="note" id="gwst" role="status"></p><div id="gwl"></div></section><section id="sbigs" hidden><h2>Largest files</h2><div id="sbig"></div></section></div>
 <div data-view="startup" hidden><section><h2>Programs that start with Windows</h2><p class="note">Switching one off stops it starting by itself; you can still open it, and switch it back on here or in Task Manager. Takes effect the next time you sign in.</p>
   <div class="bar"><input type="search" id="uq" placeholder="Filter programs" aria-label="Filter programs"><button id="ure">Look again</button><span class="note" id="ust" role="status"></span></div><div id="ulist"></div></section></div>
 <div data-view="weekly" hidden><section><h2>This week</h2><div class="bar"><button id="wkre">Refresh</button><button id="wksv" disabled>Save as a page</button><span class="note" id="wkst" role="status"></span></div><div id="wkl"></div></section></div>
@@ -195,7 +195,8 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
   <p class="note">Opens GitHub with the report filled in, for you to check and submit. Issues in a public repository can be read by anyone. To attach the zip, drag it into the issue.</p><p id="bst" role="status"></p></section></div></div>
 <div data-view="plugins" hidden><section><h2>Plugins</h2><p class="note">Extra PowerShell checks that run at the end of every diagnostic. Only add scripts you trust: they run with the same rights as the diagnostic.</p>
   <div class="bar"><input type="file" id="pfile" accept=".ps1" aria-label="Add a plugin"><button id="pdir">Open the folder</button></div><div id="plist"></div><div class="view" id="pview"></div></section></div>
-<div data-view="settings" hidden><div class="cols"><div>
+<div data-view="setup" hidden><section><h2>Set it up your way</h2><p class="note">Choose what you want to use. You can change all of it later under Settings. Everything is saved on this PC.</p><div id="cfgat"></div><div class="bar"><button class="go" id="cfgdone">Start</button></div></section></div>
+<div data-view="settings" hidden><section><h2>Make it yours</h2><div id="cfgin"><div id="cfg"><p id="cfgwhy" class="warnp" role="status" hidden></p><div class="cols"><div><h3>Sections</h3><div id="cfgareas"></div></div><div><h3>Name</h3><input id="cfgname" maxlength="30" aria-label="App name" autocomplete="off"><h3>Color</h3><div class="bar" id="cfgcol" role="radiogroup" aria-label="Color"></div><h3>Administrator features</h3><label class="c"><input type="checkbox" id="cfgadmin"><span>Allow them<small>Needed for most repairs, drive wear and internet use by program. Windows still asks you each time.</small></span></label></div></div></div></div></section><div class="cols"><div>
   <section><h2>Weekly run</h2><p id="sst" class="note">Checking…</p>
    <div class="bar"><select id="sday" aria-label="Day"></select><input type="time" id="stime" value="09:00" aria-label="Time"></div>
    <label class="c"><input type="checkbox" id="ssan"><span>Hide personal details</span></label>
@@ -205,6 +206,7 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);backgr
    <label class="c"><input type="checkbox" id="adisk"><span>Tell me when a drive is nearly full<small>Below <input class="num sm" type="number" id="apct" min="1" max="50" aria-label="Percent free"> percent free.</small></span></label>
    <label class="c"><input type="checkbox" id="arun"><span>Tell me when a weekly run finds something new</span></label>
    <label class="c"><input type="checkbox" id="ahw"><span>Tell me when a drive or battery looks worn</span></label>
+   <label class="c"><input type="checkbox" id="atry"><span>Tell me whether a fix I tried helped</span></label>
    <label class="c"><input type="checkbox" id="aweek"><span>Tell me when the weekly summary is ready</span></label>
    <p class="note">Alerts come only while the app is open. Minimize it rather than closing it.</p><button class="sm" id="atest">Send a test alert</button></section>
   <section><h2>Crash file folders</h2><p class="note">Extra places to look for crash files, and folders with symbol files (PDB). One folder per line.</p>
@@ -237,6 +239,7 @@ const ask = (t, p, y, code, opt) => new Promise(ok => { const d = $("#ask"), x =
   $("#askl").hidden = !opt; x.checked = !!opt?.on; $("#askl span").textContent = opt?.label || ""; x.onchange = draw; draw(); $("#askt").textContent = t; $("#askp").textContent = p; $("#asky").textContent = y;
   let yes = false; $("#asky").onclick = () => { yes = true; d.close(); }; $("#askn").onclick = () => d.close(); d.onclose = () => ok(yes && opt ? {x: x.checked} : yes); d.showModal(); });
 
+const PUB = false, NAME = "pahate-overwatch", DIRN = "SystemTools";   // app/build-public.mjs changes these three for the public edition
 let D, SAMPLE = null, P = {}, RUNS = [], GUESTS = [], RULES = [], VIEW = "home", JOB = null, VER = "", LIVE = null, HISTM = 0;
 
 /* ---------- PowerShell ----------
@@ -249,6 +252,7 @@ const jobPath = ext => `${P.app}/jobs/${Date.now()}-${++jobN}.${ext}`;
 function ps(body, {admin = false, strict = false, onLine = () => {}} = {}) {
   let kid, stopped = false, tick;
   const done = (async () => {
+    if (admin && !CFG.admin) throw new Error(ADMINOFF);
     const file = jobPath("ps1"), log = jobPath("log");
     const env = ["SYSTEMTOOLS_HISTORY_PATH", "SYSTEMTOOLS_REPORTS_DIR"].filter(k => P.env?.[k]).map(k => `$env:${k}=${lit(P.env[k])}`).join("\n");
     // $env:CI stops the collector opening its report in the browser: this app shows it.
@@ -292,10 +296,27 @@ const psJson = async (body, o) => { const t = await psText(body, o), i = t.searc
 const win = p => P.win ? p.replace(/\//g, "\\") : p;
 const readText = async p => { const b = await D.fs.readFile(p); return strip(new TextDecoder(b[0] === 0xFF && b[1] === 0xFE ? "utf-16le" : "utf-8").decode(b)); };
 
+/* ---------- make it yours: name, colour, sections and administrator features. The public edition asks once, before anything else ---------- */
+const COLORS = {teal: ["Teal", "#0b5d63", "#0a3f44", "#6cc5c6"], blue: ["Blue", "#1f4e9c", "#16315f", "#8db8f5"], plum: ["Plum", "#6b2f6b", "#45204a", "#d9a3d9"], green: ["Green", "#2b5f34", "#1d4024", "#8fce9b"], brick: ["Brick", "#8c3420", "#57231a", "#f0a48e"], slate: ["Slate", "#3b4754", "#27313b", "#b3c0cd"]};
+const AREAS = {health: "Crashes, failed updates, hardware, security and backups", fix: "Repairs, storage, startup programs, app updates and why the PC is slow", network: "Who's on your network, Wi-Fi, outages and speed of the connection. Looks for devices on your home network", reports: "Saved reports, the weekly summary and bug reports"};
+let CFG = {name: "", color: "teal", off: PUB ? ["network"] : [], admin: !PUB, done: !PUB}, CFGWHY = "";
+{ const c = pref.get("cfg", {}) || {}; CFG = {...CFG, ...c}; CFG.off = [].concat(CFG.off || []).filter(k => AREAS[k]); if (!COLORS[CFG.color]) CFG.color = "teal"; CFG.name = String(CFG.name || "").slice(0, 30); }
+const areaOn = g => !AREAS[g] || CFG.done && !CFG.off.includes(g), viewOn = v => areaOn(groupOf(v)), appName = () => CFG.name.trim() || NAME;
+const ADMINOFF = "Administrator features are switched off. You can switch them on under Settings, Make it yours.";
+function wear() { const [, a, b, d] = COLORS[CFG.color], s = document.documentElement.style; s.setProperty("--band", `light-dark(${a},${b})`); s.setProperty("--accent", `light-dark(${a},${d})`); all(".appn").forEach(h => h.textContent = appName()); for (const q of ["#oadmin", "#stad"]) { const e = $(q); e.disabled = !CFG.admin; if (!CFG.admin) e.checked = false; } }
+function drawTabs() { $("#tabs").innerHTML = Object.keys(GROUPS).filter(areaOn).map(g => `<button role="tab" data-group="${g}">${GROUPS[g][0]}</button>`).join(""); }
+function saveCfg(o) { Object.assign(CFG, o); pref.set("cfg", CFG); wear(); D?.app?.dock.setIcon(drawIcon()).catch(() => {}); }
+function applyAreas() { drawTabs(); all("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.group === groupOf(VIEW))); outages(); busy(); if (!areaOn("fix")) stopAuto(); renderStatus(); }
+function drawCfg() { $("#cfgname").value = CFG.name; $("#cfgname").placeholder = NAME; $("#cfgcol").innerHTML = Object.entries(COLORS).map(([k, c]) => `<label class="sw"><input type="radio" name="cfgcol" value="${k}"${k === CFG.color ? " checked" : ""}><i style="background:${c[1]}"></i>${c[0]}</label>`).join("");
+  $("#cfgareas").innerHTML = Object.entries(AREAS).map(([k, t]) => `<label class="c"><input type="checkbox" data-area="${k}"${CFG.off.includes(k) ? "" : " checked"}><span>${GROUPS[k][0]}<small>${t}</small></span></label>`).join(""); $("#cfgadmin").checked = CFG.admin; $("#cfgwhy").textContent = CFGWHY; $("#cfgwhy").hidden = !CFGWHY; CFGWHY = ""; }
+function bindCfg() { wear(); $("#cfgname").oninput = e => saveCfg({name: e.target.value}); $("#cfgcol").onchange = e => saveCfg({color: e.target.value}); $("#cfgadmin").onchange = e => saveCfg({admin: e.target.checked});
+  $("#cfgareas").onchange = e => { const k = e.target.dataset.area; saveCfg({off: e.target.checked ? CFG.off.filter(x => x !== k) : [...CFG.off, k]}); if (CFG.done) applyAreas(); };
+  $("#cfgdone").onclick = () => { saveCfg({done: true}); show("home"); applyAreas(); loadHistory(); }; }
+
 /* ---------- start ---------- */
 function drawIcon(dot) {
   const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
-  g.fillStyle = "#0b5d63"; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
+  g.fillStyle = COLORS[CFG.color][1]; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
   g.strokeStyle = "#fff"; g.lineWidth = 13; g.lineJoin = g.lineCap = "round"; g.beginPath(); g.roundRect(48, 60, 160, 112, 12); g.stroke();
   g.beginPath(); g.moveTo(96, 206); g.lineTo(160, 206); g.stroke();
   g.strokeStyle = "#ffc658"; g.beginPath(); for (const [i, [x, y]] of [[70, 118], [100, 118], [116, 88], [138, 146], [154, 118], [186, 118]].entries()) i ? g.lineTo(x, y) : g.moveTo(x, y); g.stroke();
@@ -336,19 +357,19 @@ async function start() {
 async function boot() {
   $("#gate").hidden = true; $("#app").hidden = false;
   P.home = (await D.os.homedir()).replace(/\\/g, "/");
-  P.app = P.home + "/AppData/Local/SystemTools"; P.diag = P.app + "/diagnostics"; P.hist = P.home + "/diagnostics-history.json"; P.root = P.home + "/Desktop";
+  P.app = P.home + "/AppData/Local/" + DIRN; P.diag = P.app + "/diagnostics"; P.hist = P.home + "/diagnostics-history.json"; P.root = P.home + "/Desktop";
   bind(); show("home");
   try {
     const e = await psJson("@{pc=$env:COMPUTERNAME;user=$env:USERNAME;dom=$env:USERDOMAIN;owner=(Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue).RegisteredUser;local=$env:LOCALAPPDATA;desktop=[Environment]::GetFolderPath('Desktop');hist=$env:SYSTEMTOOLS_HISTORY_PATH;reports=$env:SYSTEMTOOLS_REPORTS_DIR;os=(Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue).Caption}|ConvertTo-Json -Compress");
     P.pc = e.pc; P.os = e.os; P.who = [e.owner, e.user, e.dom].filter(Boolean); P.env = {SYSTEMTOOLS_HISTORY_PATH: e.hist, SYSTEMTOOLS_REPORTS_DIR: e.reports};
-    if (e.local) { P.app = e.local.replace(/\\/g, "/") + "/SystemTools"; P.diag = P.app + "/diagnostics"; }
+    if (e.local) { P.app = e.local.replace(/\\/g, "/") + "/" + DIRN; P.diag = P.app + "/diagnostics"; }
     if (e.hist) P.hist = e.hist.replace(/\\/g, "/");
     if (e.reports || e.desktop) P.root = (e.reports || e.desktop).replace(/\\/g, "/");
     $("#where").textContent = [P.pc, P.os].filter(Boolean).join(", ");
   } catch (e) { $("#where").textContent = "PowerShell didn't answer: " + why(e); }
   for (const e of await D.fs.readdir(P.app + "/jobs").catch(() => [])) { const f = P.app + "/jobs/" + e.name, m = +e.name.split("-")[0]; if (m && Date.now() - m > 864e5) D.fs.rm(f, {force: true}).catch(() => {}); }   // left when the window closed mid-job
   await install().catch(e => { say("The diagnostic scripts couldn't be set up: " + why(e)); $("#run").disabled = true; });
-  await loadHistory(); loadDumps(true); loadSchedule(); loadFolders(); about(); live(); loadGuests(); startWatch(); outages();
+  await loadHistory(); loadDumps(true); loadSchedule(); loadFolders(); about(); live(); loadGuests(); startWatch(); outages(); busy();
   window.addEventListener("focus", async () => { const s = await D.fs.stat(P.hist).catch(() => null); if (s && s.mtimeMs !== HISTM && !JOB) loadHistory(); });
   document.addEventListener("visibilitychange", live);
 }
@@ -724,7 +745,7 @@ function renderHardware() {
 }
 
 /* ---------- tray icon and alerts ---------- */
-const ALERT = {atray: true, adisk: true, arun: true, ahw: true, aweek: true, apct: 10}; let VOLS = [], TRAYON = false, WBUSY = false, trayKey = "";
+const ALERT = {atray: true, adisk: true, arun: true, ahw: true, atry: true, aweek: true, apct: 10}; let VOLS = [], TRAYON = false, WBUSY = false, trayKey = "";
 const alertOn = k => pref.get("alerts", {})[k] ?? ALERT[k];
 const notify = body => D.notification.show({body: body.slice(0, 300)});
 async function setTray(asked) {
@@ -756,7 +777,7 @@ async function watch() {
     if (pref.get("hwday", "") !== new Date().toLocaleDateString("sv") || VOLS.length && !HWH.at(-1)?.vol) await loadHardware();
     if (alertOn("ahw")) { const told = pref.get("hwtold", []); for (const w of hwWarn()) if (!told.includes(w.id)) { await notify(w.t); told.push(w.id); pref.set("hwtold", told.slice(-50)); } }
   } catch (e) { note("Alerts: " + why(e)); }
-  if (Date.now() - SECT > 6 * 36e5) { await loadSecurity(); await loadBackup(); } if (!TL || Date.now() - TL.at > 12 * 36e5) await loadTimeline(); try { await forecasts(); await weekAlert(); } catch (e) { note("Alerts: " + why(e)); } renderStatus(); setTray(); WBUSY = false;
+  if (Date.now() - SECT > 6 * 36e5) { await loadSecurity(); await loadBackup(); } if (!TL || Date.now() - TL.at > 12 * 36e5) await loadTimeline(); try { await judgeTries(); await forecasts(); await weekAlert(); } catch (e) { note("Alerts: " + why(e)); } renderStatus(); setTray(); WBUSY = false;
 }
 function startWatch() { setTimeout(watch, 4000); setInterval(watch, 15 * 6e4); }
 function bindAlerts() {
@@ -885,9 +906,10 @@ function issues() {
   for (const x of solved()?.c || []) if (x.lv === "bad" || x.s < 0 || x.week >= 3) add(1.1, x.week ? `${x.n} has crashed or frozen ${A.times(x.week)} this week.` : x.t + ". " + x.d, "See what to try", "go:solver");
   for (const x of FC) if (x.days < 60 && /^Drive/.test(x.t) && !VOLS.some(v => x.t.includes(v.d) && v.f / v.s < .1)) add(1.3, `${x.t}. ${x.d}`, "See what's filling it", "go:storage");
   { const o = A.outSum(OU.ev, Date.now() - 7 * DAY); if (o.n >= 3) add(1.4, `The internet dropped ${A.times(o.n)} this week.`, "See the outage log", "go:outages"); }
+  for (const [n, b] of A.busySum(BU.ev, Date.now() - 7 * DAY).by) if (n && n !== "This app's own checks" && (b.n >= 3 || b.ms > 36e5)) add(1.35, `${A.prog(n)} kept the processor busy ${A.times(b.n)} this week, for ${A.span(b.ms)} in all.`, "See when", "go:slow");
   if (BK) { const b = judgeBackup(BK); if (!b.good) add(b.rows[0].lv === "bad" ? -1 : 1.2, b.rows[0].t + ". " + b.rows[0].d, "See backups", "go:backup"); }
   if (r && daysAgo(r.ts) > 30) add(1.8, `The last full check was ${daysAgo(r.ts)} days ago.`, "Run it now", "run:");
-  return o.sort((a, b) => a.s - b.s);
+  return o.filter(x => !x.d.startsWith("go:") || viewOn(x.d.slice(3))).sort((a, b) => a.s - b.s);
 }
 function renderStatus() {
   const l = issues(), r = RUNS[0], n = l[0], bad = l.filter(x => x.s < 1).length, el = $("#status");
@@ -1331,7 +1353,7 @@ function bindNet() {
       if (fd) { const f = FL.find(f => f.id === fd.dataset.fldel); if (f && await ask(`Delete the floor plan ${f.name}?`, "The rooms you measured are kept. The picture goes to the Recycle Bin.", "Delete it")) { await saveFloors(FL.filter(x => x.id !== f.id)); await D.shell.trashItem(win(`${flDir()}/${f.id}.${f.type}`)); await loadFloors(); drawFloors(); } }
       if (fl && !fd) { const s = document.querySelector(`[data-place="${fl.dataset.floor}"]`), b = fl.getBoundingClientRect(); if (s?.value) { const room = s.value; SV.plan.set(room, {floor: fl.dataset.floor, x: +Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)).toFixed(4), y: +Math.max(0, Math.min(1, (e.clientY - b.top) / b.height)).toFixed(4)}); await saveSurvey(SV); drawFloors(); const n = document.querySelector(`[data-place="${fl.dataset.floor}"]`); if (n) n.value = room; } }
     } catch (x) { say("Couldn't do that: " + why(x)); } });
-  const auto = async () => { if (!pref.get("netauto", true) || P.pc === undefined) return; try { if ((await loadNet()).home.length) await netHome(); } catch (e) { note("Who's home: " + why(e)); } }; setTimeout(auto, 25e3); setInterval(auto, 5 * 6e4);
+  const auto = async () => { if (!pref.get("netauto", true) || !areaOn("network") || P.pc === undefined) return; try { if ((await loadNet()).home.length) await netHome(); } catch (e) { note("Who's home: " + why(e)); } }; setTimeout(auto, 25e3); setInterval(auto, 5 * 6e4);
 }
 
 /* ================================================================================================
@@ -1348,8 +1370,8 @@ A.times = n => n === 1 ? "once" : n === 2 ? "twice" : n + " times";
 A.crashes = (ev, now, when) => {
   const by = new Map(), out = []; for (const e of ev) if (["crash", "hang", "net", "blue", "blue41", "power"].includes(e.k)) { const k = /^blue/.test(e.k) ? "\0blue" : e.k === "power" ? "\0power" : e.n; by.set(k, [...(by.get(k) || []), e]); }
   for (const [n, l] of by) { l.sort((a, b) => b.ms - a.ms); const last = l[0], quiet = now - last.ms > 21 * DAY, week = l.filter(e => now - e.ms < 7 * DAY).length, seen = `Last on ${when(last.ms)}${week && l.length > week ? `, ${week} this week` : ""}.`;
-    if (n === "\0blue") { out.push({s: 0, last, lv: quiet ? "info" : "bad", t: `Blue screen: ${A.times(l.length)}`, d: `${seen} Code ${A.top(l.map(e => (e.d.match(/0x[0-9a-f]+/i) || [""])[0])) || "not recorded"}. Explaining a crash file is the best way to find the cause.`, b: [["Open Crash dumps", "go:dumps"], ["Memory test", "tool:mem"]]}); continue; }
-    if (n === "\0power") { if (l.length > 1 || !quiet) out.push({s: 1, last, lv: quiet || l.length < 3 ? "info" : "warn", t: `The PC lost power or froze: ${A.times(l.length)}`, d: `${seen} Holding the power button counts too. If you didn't, check the power cable, battery and heat.`, b: [["See hardware", "go:hardware"]]}); continue; }
+    if (n === "\0blue") { out.push({s: 0, last, lv: quiet ? "info" : "bad", t: `Blue screen: ${A.times(l.length)}`, d: `${seen} Code ${A.top(l.map(e => (e.d.match(/0x[0-9a-f]+/i) || [""])[0])) || "not recorded"}. Explaining a crash file is the best way to find the cause.`, key: n, name: "Blue screens", b: [["Open Crash dumps", "go:dumps"], ["Memory test", "tool:mem"]]}); continue; }
+    if (n === "\0power") { if (l.length > 1 || !quiet) out.push({s: 1, last, lv: quiet || l.length < 3 ? "info" : "warn", t: `The PC lost power or froze: ${A.times(l.length)}`, d: `${seen} Holding the power button counts too. If you didn't, check the power cable, battery and heat.`, key: n, name: "Power losses and freezes", b: [["See hardware", "go:hardware"]]}); continue; }
     const cr = l.filter(e => e.k !== "hang"), code = A.top(cr.map(e => A.hex(e.c))), mod = A.top(cr.map(e => (e.d.match(/^in (\S.*)$/) || [])[1])), path = l.find(e => e.p)?.p || "", x = A.EXC[code], gpu = A.gpu(mod), own = mod.toLowerCase() === n.toLowerCase(), win = /^[a-z]:\\windows\\/i.test(path), b = [], hangs = l.length - cr.length; let why, fix;
     if (!cr.length) { why = "It stopped responding rather than crashing."; fix = "Update it, and record a slow spell while it happens to see whether the processor, memory or drive was full."; b.push(["App updates", "go:updates"], ["Slow PC", "go:slow"]); }
     else { why = x ? `It ${x[0]}.` : code ? `It ended with code 0x${code}.` : "Windows recorded no reason."; if (hangs) why += ` It also stopped responding ${A.times(hangs)}.`;
@@ -1357,7 +1379,7 @@ A.crashes = (ev, now, when) => {
       else if (gpu) { why += ` The fault was in the ${gpu} graphics driver (${mod}).`; fix = `Install the newest graphics driver from ${gpu}'s website. If this began right after a driver update, go back to the older one in Device Manager.`; b.push(["Device Manager", "tool:dev"]); }
       else if (win) { why += " It's part of Windows."; fix = "Repair Windows' files, then install waiting Windows updates."; b.push(["Repair Windows files", "fix:repair"], ["Windows Update", "tool:wu"]); }
       else { why += own ? " The fault was in the program itself." : !mod ? "" : A.SYSDLL.test(mod) ? ` It showed up in ${mod}, which belongs to Windows and is rarely the cause.` : ` The fault was in ${mod}, a part or add-on it uses.`; fix = "Update the program. If it keeps happening, remove it and install it again."; b.push(["App updates", "go:updates"], ["Installed apps", "tool:apps"]); } }
-    out.push({s: 2, last, n, count: l.length, week, mem: !!x?.[1] && !gpu && now - last.ms < 30 * DAY, lv: quiet ? "ok" : week >= 3 || l.length >= 10 ? "warn" : "info", t: `${n}: ${A.times(l.length)}`, d: quiet ? `${seen} It has been quiet for over three weeks, so it may be fixed. ${why}` : `${seen} ${why} ${fix}`, b: quiet ? null : b}); }
+    out.push({s: 2, key: n, name: n, last, n, count: l.length, week, mem: !!x?.[1] && !gpu && now - last.ms < 30 * DAY, lv: quiet ? "ok" : week >= 3 || l.length >= 10 ? "warn" : "info", t: `${n}: ${A.times(l.length)}`, d: quiet ? `${seen} It has been quiet for over three weeks, so it may be fixed. ${why}` : `${seen} ${why} ${fix}`, b: quiet ? null : b}); }
   const mem = out.filter(x => x.mem); if (mem.length >= 4) out.push({s: -1, last: {ms: now}, lv: "warn", t: "Several programs fail with memory errors", d: `${mem.slice(0, 5).map(x => x.n).join(", ")}. When unrelated programs do this, the PC's memory may be faulty. The memory test restarts the PC.`, b: [["Memory test", "tool:mem"]]});
   const R = {bad: 0, warn: 1, info: 2, ok: 3}; return out.sort((a, b) => R[a.lv] - R[b.lv] || a.s - b.s || (b.count || 0) - (a.count || 0) || b.last.ms - a.last.ms); };
 const WU = ["Windows Update", "tool:wu"], REP = ["Repair Windows files", "fix:repair"], CLR = ["Clear update downloads", "fix:wucache"], SPACE = ["See what fills the drive", "go:storage"], NETC = ["Internet check", "go:internet"];
@@ -1367,7 +1389,7 @@ A.updates = (ev, now, when) => { const by = new Map(), kind = n => { const s = n
   for (const e of ev) if (e.k === "upfail") by.set(kind(e.n), [...(by.get(kind(e.n)) || []), e]); const out = [];
   for (const [k, l] of by) { l.sort((a, b) => b.ms - a.ms); const open = l.filter(e => !ev.some(u => u.k === "update" && u.n === e.n && u.ms > e.ms)), last = l[0], code = A.top((open.length ? open : l).map(e => A.hex(e.c))), [why, fix, ...b] = A.updWhy(code), seen = `Failed ${A.times(l.length)}, last on ${when(last.ms)}.`, names = [...new Set(open.map(e => e.n.replace(/^[0-9A-Z]{12}-/, "")))], old = now - last.ms > 30 * DAY;
     const t = k === "\0store" ? "Store apps" : k === "\0def" ? "Virus definitions" : k, minor = k[0] === "\0"; if (!open.length) { out.push({lv: "ok", last, t, n: l.length, d: `${seen} Everything here was installed later, so there's nothing to do.`}); continue; }
-    out.push({lv: minor || old ? "info" : "warn", last, t, n: l.length, d: `${seen}${k === "\0store" ? ` Not seen to finish since: ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}.` : ""} ${why ? why + " " : ""}${code ? `(Code 0x${code}.) ` : ""}${minor ? "Windows tries these again by itself." : old ? "A newer update has probably replaced it. " + fix : fix}`, b: minor ? null : b.filter(Boolean).length ? b.filter(Boolean) : null}); }
+    out.push({key: minor ? "" : k, name: k, lv: minor || old ? "info" : "warn", last, t, n: l.length, d: `${seen}${k === "\0store" ? ` Not seen to finish since: ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}.` : ""} ${why ? why + " " : ""}${code ? `(Code 0x${code}.) ` : ""}${minor ? "Windows tries these again by itself." : old ? "A newer update has probably replaced it. " + fix : fix}`, b: minor ? null : b.filter(Boolean).length ? b.filter(Boolean) : null}); }
   const R = {warn: 1, info: 2, ok: 3}; return out.sort((a, b) => R[a.lv] - R[b.lv] || b.last.ms - a.last.ms); };
 /* outage log: one sample every 5 seconds. x = {g: has a router, r: router ms or null, n: internet ms or null} */
 A.logger = () => ({bad: 0, nog: 0, rbad: 0, good: 0, first: 0, gt: 0, open: null, last: 0, rok: false, w: [], w0: 0, slow: null, calm: 0, hold: 0});
@@ -1403,15 +1425,46 @@ A.guess = (rr, xml) => { const tag = t => (xml?.match(new RegExp(`<${t}>\\s*([^<
   const svc = s => (s.toLowerCase().match(/(?:^|\.)(_[\w-]+)\._(?:tcp|udp)\b/) || [])[1]; for (const r of rr) { const k = svc(r.n) || ""; if (k && k !== "_services" && r.t !== 1) types.add(k); if (r.t === 12) { if (/^_services\._dns-sd/i.test(r.n)) { const v = svc(r.v || ""); if (v) types.add(v); } else if (k && r.first && r.first[0] !== "_") inst ||= r.first; } if (r.kv) for (const f of ["fn", "md", "model", "ty", "am"]) kv[f] ||= r.kv[f]; }
   const dt = tag("deviceType"), kind = A.SVC.find(([s]) => types.has(s))?.[1] || (/InternetGateway/i.test(dt) ? "Router" : /MediaRenderer|dial|tv/i.test(dt) ? "TV or speaker" : /printer/i.test(dt) ? "Printer" : /MediaServer/i.test(dt) ? "Media server" : ""), nm = kv.fn || tag("friendlyName") || (inst ? inst.replace(/^[0-9A-F]{12}@/i, "") : ""), model = kv.ty || kv.md || kv.model || kv.am || [tag("manufacturer"), tag("modelName")].filter(Boolean).join(" ");
   const clean = s => String(s || "").replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, 60), a = clean(nm), m = clean(model); if (!kind && !a && !m) return ""; return `${kind || "Says it is"}${a || m ? ": " : ""}${a}${m && m.toLowerCase() !== a.toLowerCase() ? a ? ` (${m})` : m : ""}`; };
+/* folder growth: one saved look is the folders of 50 MB or more, as [path from the top, bytes] */
+const MB = 1048576;
+A.snap = d => { const path = new Map(), at = i => { if (path.has(i)) return path.get(i); const x = d.get(i), p = !x || x.u < 0 ? "" : (at(x.u) ? at(x.u) + "/" : "") + x.n; path.set(i, p); return p; }; let l = [...d.values()].filter(x => x.u < 0 || x.s >= 50 * MB).map(x => [at(x.i), x.s]).filter(([p]) => p.split("/").length <= 8).sort((a, b) => b[1] - a[1]); const cut = l.length > 4000; l = l.slice(0, 4000); return {m: cut ? l[l.length - 1][1] : 50 * MB, d: l}; };
+/* Follows each change down to the folder that explains it, so no byte is counted in two rows. "part" means: the rest of this folder, beyond the rows below it. */
+A.grow = (a, b) => { const X = new Map(a.d), Y = new Map(b.d), min = Math.max(100 * MB, 2 * a.m, 2 * b.m), kids = new Map(), out = [], dl = p => (Y.get(p) || 0) - (X.get(p) || 0); for (const p of new Set([...X.keys(), ...Y.keys()])) if (p) { const i = p.lastIndexOf("/"), u = i < 0 ? "" : p.slice(0, i); kids.set(u, [...(kids.get(u) || []), p]); }
+  const go = p => { const d = dl(p), one = p && (!X.has(p) || !Y.has(p)), sub = one ? 0 : (kids.get(p) || []).reduce((s, c) => s + go(c), 0), rest = d - sub; if (Math.abs(rest) < min) return sub; out.push({p, d: rest, part: !one && out.some(x => !p || x.p.startsWith(p + "/")), now: Y.get(p) || 0, fresh: !X.has(p), gone: !Y.has(p)}); return d; }; go(""); return {all: dl(""), l: out.sort((x, y) => Math.abs(y.d) - Math.abs(x.d))}; };
+// The three newest looks stay, and the first of each week, so looking often doesn't push out the older ones.
+A.keep = l => { const wk = x => Math.floor(x.t / (7 * DAY)), s = [...l].sort((a, b) => b.t - a.t); return s.filter((x, i) => i < 3 || !s[i + 1] || wk(s[i + 1]) !== wk(x)).slice(0, 16); };
+A.since = l => l.length < 2 ? null : l.slice(1).find(x => l[0].t - x.t >= 6 * DAY) || l[l.length - 1];
+/* busy log: one sample every 15 seconds, x = {c: processor %, p: [{n, c}] or null}. A spell is 3 minutes averaging 85% or more, until 2 minutes average under 60%. */
+A.busyLog = () => ({w: [], last: 0, open: null});
+A.busyAdd = (o, s) => { if (s.c < 60) return; o.n++; o.c += s.c; if (s.p) { o.k++; for (const x of s.p) o.p.set(x.n, (o.p.get(x.n) || 0) + x.c); } };
+A.busyNow = S => { const o = S.open; return o ? {from: o.from, to: S.last, c: Math.round(o.c / (o.n || 1)), p: [...o.p].map(([n, c]) => [n, Math.round(c / o.k)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)} : null; };
+A.busyStep = (S, x, t) => { const ev = [], avg = l => l.reduce((a, s) => a + s.c, 0) / l.length, shut = to => { const e = A.busyNow(S); if (e) ev.push({...e, to}); S.open = null; S.w = []; };
+  if (S.last && t - S.last > 6e4) shut(S.last); const s = {t, c: x.c, p: x.p?.length ? x.p : null}; S.w.push(s); S.w = S.w.filter(v => t - v.t <= 18e4); S.last = t;
+  if (S.open) { A.busyAdd(S.open, s); const r = S.w.filter(v => t - v.t <= 12e4); if (t - r[0].t >= 105e3 && avg(r) < 60) shut(([...S.w].reverse().find(v => v.c >= 60) || r[0]).t); } else if (t - S.w[0].t >= 165e3 && avg(S.w) >= 85) { S.open = {from: S.w[0].t, n: 0, c: 0, k: 0, p: new Map()}; for (const v of S.w) A.busyAdd(S.open, v); } return ev; };
+A.PROG = {MsMpEng: "Microsoft Defender, usually a scan", TiWorker: "Windows installing updates", TrustedInstaller: "Windows installing updates", SearchIndexer: "Windows indexing your files", CompatTelRunner: "a Windows background check", System: "Windows itself", dwm: "Windows drawing the screen"};
+A.prog = n => Object.hasOwn(A.PROG, n) ? `${n} (${A.PROG[n]})` : n;
+A.busyWho = e => e.p?.[0]?.[1] >= 20 ? e.p[0][0] : "";   // a program only gets the blame when it used a fifth of the whole processor
+A.busySum = (ev, since) => { const l = ev.filter(e => e.to > since), by = new Map(); for (const e of l) { const k = A.busyWho(e), b = by.get(k) || {n: 0, ms: 0}; b.n++; b.ms += e.to - e.from; by.set(k, b); } return {n: l.length, ms: l.reduce((a, e) => a + e.to - e.from, 0), by: [...by].sort((a, b) => b[1].ms - a[1].ms)}; };
+/* did it work: two weeks after against two weeks before. x = {key, kind, n, act, at, before} and seen = when the logs were read */
+const TRYMS = 14 * DAY;
+A.hits = (x, tl, a, b) => (x.kind === "upd" ? tl.raw : tl.ev).filter(e => e.ms > a && e.ms <= b && (x.kind === "upd" ? e.k === "upfail" && e.n === x.key : ["crash", "hang", "net", "blue", "blue41", "power"].includes(e.k) && (/^blue/.test(e.k) ? "\0blue" : e.k === "power" ? "\0power" : e.n) === x.key)).length;
+A.tried = (x, tl, when) => { if (x.res) return x.res; const end = x.at + TRYMS, over = tl.at >= end, n = A.hits(x, tl, x.at, Math.min(end, tl.at)), what = x.kind === "upd" ? "failure" : x.key === "\0blue" ? "blue screen" : x.key === "\0power" ? "power loss or freeze" : "crash or freeze", C = (k, w = what) => k === 1 ? `1 ${w}` : `${k || "no"} ${/^crash or|^power/.test(w) ? w.replace("crash", "crashes").replace("freeze", "freezes").replace("power loss", "power losses") : w + "s"}`, cap = s => s[0].toUpperCase() + s.slice(1);
+  const fin = (lv, t, d) => ({done: true, lv, t, d}), vs = `${cap(C(n))} in the two weeks after, against ${x.before} in the two weeks before.`;
+  if (x.kind === "upd") { const ok = tl.raw.find(e => e.k === "update" && e.n === x.key && e.ms > x.at); if (ok) return fin("ok", "It worked", `The update installed on ${when(ok.ms)}.`); }
+  if (tl.from > x.at + DAY) return over ? fin("info", "Can't tell", "Windows' logs no longer go back that far.") : {lv: "info", t: "Can't tell yet", d: "Windows' logs don't go back far enough."};
+  if (!over) return {lv: "info", t: `Watching until ${when(end)}`, d: `${cap(C(n))} since, against ${x.before} in the two weeks before.`};
+  if (x.kind === "upd") return n ? fin("warn", "It didn't help", vs) : fin("info", "Can't tell", "The update hasn't failed again, but it hasn't installed either. A newer one may have replaced it.");
+  if (n >= x.before && n) return fin("warn", "It didn't help", vs); if (n) return fin("info", n <= x.before / 2 ? "It helped, but didn't fix it" : "Little change", vs);
+  return x.before < 2 ? fin("info", "None since, but it was rare before", vs + " That could be chance.") : fin("ok", "It looks fixed", vs + (x.key[0] === "\0" ? "" : " This only counts if you still use the program.")); };
 /* adv-pure-end */
 const pageHtml = (title, body) => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px;color:#1d1d1b;background:#fff}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}h2{margin-top:28px}p.k{color:#666;font-size:13px}</style><h1>${esc(title)}</h1>${body}</html>`;
 async function savePage(dir, name, html) { await D.fs.mkdir(dir, {recursive: true}); await D.fs.writeFile(`${dir}/${name}`, html, "utf8"); await D.shell.openPath(win(`${dir}/${name}`)); }
 
 /* ---------- crash and update solver ---------- */
 const solved = () => TL ? {c: A.crashes(TL.ev, Date.now(), day), u: A.updates(TL.raw, Date.now(), day)} : null;
-function renderSolver() { const s = solved(); if (!s) return $("#sol").innerHTML = `<p>${esc($("#tlst").textContent || "Reading the Windows logs…")}</p>`; const part = (h, l, none) => { const live = l.filter(x => x.lv !== "ok"), done = l.filter(x => x.lv === "ok"); return `<h3>${h}</h3>${live.map(checkRow).join("") || `<p class="note">${none}</p>`}${done.length ? `<details><summary>${done.length} no longer happening</summary>${done.map(checkRow).join("")}</details>` : ""}`; };
-  $("#sol").innerHTML = part("Crashes", s.c, "No crashes to solve.") + part("Failed updates", s.u, "No failed updates to solve.") + `<p class="note">From Windows' own logs, back to ${esc(day(TL.from))}. Causes are the usual ones for each code, not proof.</p>`; }
-async function openSolver(again) { $("#sore").disabled = true; renderSolver(); if (again || !TL || Date.now() - TL.at > 6 * 36e5) await loadTimeline(); $("#sore").disabled = false; renderSolver(); }
+function renderSolver() { const s = solved(); if (!s) return $("#sol").innerHTML = `<p>${esc($("#tlst").textContent || "Reading the Windows logs…")}</p>`; SOLR = []; const part = (h, l, none, kind) => { const live = l.filter(x => x.lv !== "ok"), done = l.filter(x => x.lv === "ok"); return `<h3>${h}</h3>${live.map(x => solRow(x, kind)).join("") || `<p class="note">${none}</p>`}${done.length ? `<details><summary>${done.length} no longer happening</summary>${done.map(checkRow).join("")}</details>` : ""}`; };
+  $("#sol").innerHTML = (TR.length ? `<h3>Fixes you tried</h3>${triedRows()}` : "") + part("Crashes", s.c, "No crashes to solve.", "crash") + part("Failed updates", s.u, "No failed updates to solve.", "upd") + `<p class="note">From Windows' own logs, back to ${esc(day(TL.from))}. Causes are the usual ones for each code, not proof.</p>`; }
+async function openSolver(again) { $("#sore").disabled = true; await loadTries(); renderSolver(); if (again || !TL || Date.now() - TL.at > 6 * 36e5) await loadTimeline(); await judgeTries().catch(e => note("Fixes tried: " + why(e))); $("#sore").disabled = false; renderSolver(); }
 
 /* ---------- apps using the internet: Windows' own network events, which name the program. Needs an administrator. ---------- */
 // Offsets are for 64-bit Windows: EVENT_TRACE_LOGFILEW is 448 bytes, and an EVENT_RECORD has its data pointer at 96.
@@ -1478,7 +1531,7 @@ const saveOut = () => { if (OU.bad) return OUQ; OU.at = Date.now(); return OUQ =
 async function newOut() { try { await D.fs.rename(outFile(), `${P.app}/outages-damaged-${stamp()}.json`); OU.bad = false; OU.ready = null; await loadOut(); await outages(); renderOut(); say("Started a new log. The old file is kept beside it."); } catch (e) { say("Couldn't start a new log: " + why(e)); } }
 function outTick(x) { const t = Date.now(), S = OU.S, dt = S.last ? t - S.last : 0, ev = A.step(S, x, t), d = new Date(t).toLocaleDateString("sv"); OU.x = x; if (dt < 45e3) OU.days[d] = Math.round(((OU.days[d] || 0) + dt / 1000) * 10) / 10; OU.ev.push(...ev);
   for (const e of ev) if (e.k === "out" && pref.get("outtell", true) && t - e.to < 45e3) notify(`The internet is back after ${A.span(e.to - e.from)}. ${A.CAUSE[e.cause]}.`).catch(e => note(why(e))); if (ev.length || t - OU.at > 6e4) saveOut().catch(e => note("Outage log: " + why(e))); if (VIEW === "outages") renderOut(); if (ev.length) renderStatus(); }
-async function outages() { if (!pref.get("outlog", false) || P.pc === undefined) { OU.job?.stop(); OU.job = null; return; } await loadOut(); await heartbeat(); if (OU.job || OU.bad || !pref.get("outlog", false)) return; const me = OU.job = ps(OUTQ(), {onLine: l => { if (OU.job === me) { let x; try { x = JSON.parse(l); } catch { return; } try { outTick(x); } catch (e) { note("Outage log: " + why(e)); } } }}), again = () => { if (OU.job === me) { OU.job = null; setTimeout(outages, 6e4); } }; me.done.then(again, again); }
+async function outages() { if (!pref.get("outlog", false) || !areaOn("network") || P.pc === undefined) { OU.job?.stop(); OU.job = null; return; } await loadOut(); await heartbeat(); if (OU.job || OU.bad || !pref.get("outlog", false)) return; const me = OU.job = ps(OUTQ(), {onLine: l => { if (OU.job === me) { let x; try { x = JSON.parse(l); } catch { return; } try { outTick(x); } catch (e) { note("Outage log: " + why(e)); } } }}), again = () => { if (OU.job === me) { OU.job = null; setTimeout(outages, 6e4); } }; me.done.then(again, again); }
 const watched = since => Object.entries(OU.days).filter(([d]) => new Date(d + "T23:59:59") > since).reduce((a, [, s]) => a + s, 0) * 1000;
 const outRow = e => [esc(day(e.from)), e.k === "out" ? "<b>No internet</b>" : `Slow (${e.ms} ms at worst${e.loss ? `, ${e.loss}% lost` : ""})`, A.span(e.to - e.from), esc(A.CAUSE[e.cause] || "Not clear")];
 function outWords(since, when) { const s = A.outSum(OU.ev, since), w = watched(since); if (!w) return "Nothing recorded yet."; return `${s.n ? `The internet dropped ${A.times(s.n)} ${when}, for ${A.span(s.ms)} in all. The longest was ${A.span(s.longest)}.` : `No drops ${when}.`}${s.slow ? ` There ${s.slow === 1 ? "was 1 slow spell" : `were ${s.slow} slow spells`}.` : ""} The app was watching for ${A.span(w)}.`; }
@@ -1527,12 +1580,14 @@ const drawForecast = () => forecasts().then(l => { $("#hwf").innerHTML = l.map(c
 
 /* ---------- weekly summary ---------- */
 async function weekParts() { const now = Date.now(), since = now - 7 * DAY, o = [], add = (h, l) => o.push({h, l: l.filter(Boolean)}), mine = RUNS.filter(r => r.host === P.pc), r = mine[0], old = r && peers(r).find(x => new Date(x.ts) < since), fresh = l => l.filter(f => RANK[f.lv] < 2 && !/not elevated/i.test(f.t));
-  await Promise.all([loadOut(), loadChanges(), BK || loadBackup(), TL && now - TL.at < 6 * 36e5 || loadTimeline(), loadNet().catch(() => {})]);
+  await Promise.all([loadOut(), loadChanges(), BK || loadBackup(), TL && now - TL.at < 6 * 36e5 || loadTimeline(), loadNet().catch(() => {}), loadGrow(), loadBusy(), loadTries()]);
   if (!r || new Date(r.ts) < since) add("Problems", ["No full check was run this week."]); else { const n = old ? fresh(r.f).filter(f => !old.f.some(x => x.k === f.k)) : [], g = old ? fresh(old.f).filter(f => !r.f.some(x => x.k === f.k && RANK[x.lv] < 2)) : []; add("Problems", [`The latest check found ${plural(r.fail, "failure")} and ${plural(r.warn, "warning")}.`, !old && "There is no check from before this week to compare with.", ...n.map(f => "New: " + f.t), ...g.map(f => "Cleared: " + f.t)]); }
   if (TL) { const c = TL.ev.filter(isCrash), a = c.filter(e => e.ms > since), b = c.filter(e => e.ms <= since && e.ms > since - 7 * DAY), by = {}; for (const e of a) by[/^blue/.test(e.k) ? "Blue screen" : e.k === "power" ? "Lost power or froze" : e.n] = (by[/^blue/.test(e.k) ? "Blue screen" : e.k === "power" ? "Lost power or froze" : e.n] || 0) + 1; const f = TL.raw.filter(e => e.k === "upfail" && e.ms > since).length, u = TL.ev.filter(e => e.k === "update" && e.ms > since); add("Crashes and updates", [`${a.length || "No"} ${a.length === 1 ? "crash" : "crashes"} this week, against ${b.length} the week before.`, ...Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([n, k]) => `${n}: ${k}`), f && `${plural(f, "update attempt")} failed.`, u.length && `${plural(u.length, "Windows update")} installed.`]); }
+  { const l = TR.filter(x => x.at > since || x.res && x.at + TRYMS > since); if (TL && l.length) add("Fixes you tried", l.map(x => { const r = A.tried(x, TL, day); return `${x.n}: ${r.t[0].toLowerCase() + r.t.slice(1)}. ${r.d}`; })); }
+  if (pref.get("busylog", true) || BU.ev.length) { const s = A.busySum(BU.ev, since); add("Processor", [busyWords(since, "this week"), ...s.by.slice(0, 3).map(([n, b]) => `${n ? A.prog(n) : "No single program"}: ${A.times(b.n)}, ${A.span(b.ms)}`)]); }
   add("Internet", [pref.get("outlog", false) || OU.ev.length ? outWords(since, "this week") : "The outage log is off. Turn it on under Network, Outage log."]);
   if (NST?.home.length) { const d = Object.values(NST.devices).filter(d => d.kind !== "ble" && !d.ignored && new Date(d.first_seen) > since); add("Your network", [d.length ? `${plural(d.length, "new device")} seen:` : "No new devices.", ...d.slice(0, 15).map(d => N.label(d) + (d.name ? "" : " (not named)"))]); }
-  const f = await forecasts().catch(() => []); add("Drives and battery", [...VOLS.map(v => `Drive ${v.d} has ${size(+v.f)} free.`), ...f.filter(x => x.lv === "bad" || x.lv === "warn").map(x => `${x.t}. ${x.d}`), ...hwWarn().map(w => w.t)]);
+  const f = await forecasts().catch(() => []); add("Drives and battery", [...VOLS.map(v => `Drive ${v.d} has ${size(+v.f)} free.`), ...(g => g && g.b.t > since ? g.l.filter(x => x.d > 0).slice(0, 3).map(x => `${x.part ? "The rest of " : ""}${win(winDrive().slice(0, 2) + "/" + x.p)} grew by ${size(x.d)} since ${day(g.a.t)}.`) : [])(growth(winDrive())), ...f.filter(x => x.lv === "bad" || x.lv === "warn").map(x => `${x.t}. ${x.d}`), ...hwWarn().map(w => w.t)]);
   if (BK) { const b = judgeBackup(BK); add("Backups", b.rows.slice(0, 3).map(x => `${x.t}. ${x.d}`)); }
   const ch = CH.filter(c => new Date(c.at) > since); add("What the app changed", ch.length ? ch.map(c => c.t + (c.undone ? " (undone)" : "")) : ["Nothing."]); return o; }
 let WK = null, WKT = 0;
@@ -1541,12 +1596,67 @@ async function openWeek() { $("#wkre").disabled = true; $("#wkst").textContent =
 const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString("sv"); };
 async function weekAlert() { const k = monday(), had = pref.get("wk", null); if (had === k) return; pref.set("wk", k); WKT = 0; if (VIEW === "weekly") openWeek(); if (had && alertOn("aweek")) await notify("Your weekly summary is ready. Open Reports, then This week."); }
 
-function advShow(v) { if (v === "solver") openSolver(); if (v === "outages") loadOut().then(renderOut); if (v === "hardware") drawForecast(); if (v === "weekly" && new Date(WKT).toDateString() !== new Date().toDateString()) openWeek(); }
+function advShow(v) { if (v === "solver") openSolver(); if (v === "outages") loadOut().then(renderOut); if (v === "storage") loadGrow().then(renderGrow); if (v === "slow") loadBusy().then(renderBusy); if (v === "hardware") drawForecast(); if (v === "weekly" && new Date(WKT).toDateString() !== new Date().toDateString()) openWeek(); }
 function bindAdv() { $("#sore").onclick = () => openSolver(true); $("#nugo").onclick = usage; $("#nustop").onclick = () => NU?.stop(); $("#peid").onclick = identify; $("#wkre").onclick = openWeek; $("#wksv").onclick = () => savePage(P.app + "/summaries", `week_${new Date(WKT).toLocaleDateString("sv")}.html`, pageHtml("Weekly summary", `<p>The 7 days to ${esc(day(WKT))}.</p>` + weekHtml(WK))).then(() => say("Saved."), e => say("Couldn't save it: " + why(e)));
   $("#ouon").onchange = e => { pref.set("outlog", e.target.checked); if (!e.target.checked && OU.S.last) { OU.ev.push(...A.pending(OU.S)); OU.S = A.logger(); OU.x = null; saveOut().catch(x => note("Outage log: " + why(x))); } outages(); renderOut(); }; const t = $("#outell"); t.checked = pref.get("outtell", true); t.onchange = () => pref.set("outtell", t.checked); $("#ounew").onclick = newOut; $("#ourep").onclick = () => outReport(false); $("#oucsv").onclick = () => outReport(true); }
 
+/* ---------- saved lists for the three parts below: written beside the file and swapped in; a damaged one is set aside ---------- */
+function store(name) { const f = () => P.app + "/" + name; let q = Promise.resolve(), bad = false; return {
+  async load() { let t; try { t = await readText(f()); } catch (e) { if (/^ENOENT/.test(why(e))) return null; bad = true; throw e; } try { return JSON.parse(t); } catch (e) { note(`${name} was damaged and has been set aside: ${why(e)}`); await D.fs.rename(f(), `${f()}.damaged-${stamp()}`); return null; } },
+  save: get => bad ? q : q = q.catch(() => {}).then(async () => { await D.fs.mkdir(P.app, {recursive: true}); await D.fs.writeFile(f() + ".tmp", JSON.stringify(get()), "utf8"); await D.fs.rename(f() + ".tmp", f()); })}; }
+
+/* ---------- what's growing: every finished look at a drive is saved, and the Windows drive gets one a week by itself ---------- */
+const GS = store("storage-history.json"); let GH = null, GHL = null, AUTO = null;
+const loadGrow = () => GHL ||= GS.load().then(j => { GH = {}; for (const [k, l] of Object.entries(j || {})) if (Array.isArray(l)) GH[k] = l.filter(x => x?.t > 0 && Array.isArray(x.d)).sort((a, b) => b.t - a.t); }, e => { GH = {}; note("Folder sizes: " + why(e)); });
+async function keepLook(T) { await loadGrow(); GH[T.root] = A.keep([{t: Date.now(), ...A.snap(T.d)}, ...(GH[T.root] || [])]); await GS.save(() => GH); renderGrow(); }
+const winDrive = () => (P.home || "C:/").slice(0, 2) + "\\";
+const growth = (root, from) => { const l = GH?.[root] || [], a = l.find(x => x.t === from) || A.since(l); return a && l[0] !== a ? {a, b: l[0], ...A.grow(a, l[0])} : null; };
+function renderGrow() {
+  if (!GH) return; const root = $("#sroot").value || winDrive(), l = GH[root] || [], s = $("#gwf"), was = +s.value, g = growth(root, was); $("#gwauto").checked = pref.get("gwauto", true); $("#gwn").textContent = `Once a week, look at drive ${winDrive().slice(0, 2)} by itself`;
+  s.innerHTML = l.slice(1).map(x => `<option value="${x.t}"${g?.a === x ? " selected" : ""}>${esc(day(x.t))}</option>`).join(""); $("#gwp").hidden = !g; if (!g) return $("#gwl").innerHTML = `<p class="note">${l.length ? `The first look was saved on ${esc(day(l[0].t))}. What grew shows here after the next one.` : "Nothing saved for this yet. Press Look above to save the first one."}</p>`;
+  const row = x => { const p = root.replace(/\\/g, "/").replace(/\/$/, "") + (x.p ? "/" + x.p : "/"); return `<div class="sz"><span style="overflow-wrap:anywhere">${x.part ? "The rest of " : ""}${esc(win(p))}<br><span class="note">${x.gone ? "gone, or under 50 MB now" : `${x.fresh ? "new, or under 50 MB before" : "now " + size(x.now)}`}</span></span><b>${x.d > 0 ? "+" : "−"}${size(Math.abs(x.d))}</b><div class="bar">${x.gone ? "" : `<button class="sm" data-show="${esc(p)}">Show</button>`}</div></div>`; }, up = g.l.filter(x => x.d > 0), dn = g.l.filter(x => x.d < 0);
+  $("#gwl").innerHTML = `<p>${Math.abs(g.all) < 100 * MB ? "About the same size overall" : `${size(Math.abs(g.all))} ${g.all > 0 ? "more" : "less"} in all`} on ${esc(day(g.b.t))}.</p>${up.length ? `<h3>Grew</h3>${up.slice(0, 15).map(row).join("")}` : '<p class="note">No folder grew by 100 MB or more.</p>'}${dn.length ? `<details><summary>${plural(dn.length, "folder")} shrank</summary>${dn.slice(0, 15).map(row).join("")}</details>` : ""}`;
+}
+async function autoLook() { if (!pref.get("gwauto", true) || !areaOn("fix") || P.pc === undefined || AUTO || SJOB || JOB || STBUSY) return; await loadGrow(); const root = winDrive(); if (Date.now() - (GH[root]?.[0]?.t || 0) < 6.5 * DAY || AUTO || SJOB) return; const me = AUTO = walk(root, {low: true}); $("#gwst").textContent = "Taking this week's look…"; try { await me.done; await keepLook(me.T); $("#gwst").textContent = ""; } catch (e) { $("#gwst").textContent = me.cut ? "" : "This week's look didn't finish: " + why(e); } if (AUTO === me) AUTO = null; }
+const stopAuto = () => { if (AUTO) { AUTO.cut = true; AUTO.stop(); AUTO = null; } };
+
+/* ---------- busy log: running totals from Windows, so each reading is a true average since the last. Programs are only read while it is busy. ---------- */
+const BUSYQ = (every, force) => `$ErrorActionPreference='SilentlyContinue'; $n=[Environment]::ProcessorCount; $r0=$null; $q0=$null; $end=(Get-Date).AddHours(12)
+function Name($id,$nm){ if($nm -eq 'svchost'){ $s=@(Get-CimInstance Win32_Service -Filter "ProcessId=$id" | ForEach-Object { [string]$_.DisplayName }); if($s.Count){ return "Windows service: $(@($s | Select-Object -First 2) -join ', ')" } }
+ elseif($nm -match '^(powershell|pwsh)$'){ $c=[string](Get-CimInstance Win32_Process -Filter "ProcessId=$id").CommandLine; if($c -match '${DIRN}[\\\\/]jobs'){ return "This app's own checks" } }; return $nm }
+while((Get-Date) -lt $end){ $sw=[Diagnostics.Stopwatch]::StartNew(); ${ALIVE(6)}; $r=@(Get-CimInstance Win32_PerfRawData_PerfOS_Processor -Filter "Name='_Total'")[0]; $c=$null; $p=@()
+ if($r -and $r0){ $dt=[double]$r.Timestamp_Sys100NS-[double]$r0.Timestamp_Sys100NS; if($dt -gt 0){ $c=[math]::Max(0,[math]::Min(100,[math]::Round(100*(1-([double]$r.PercentProcessorTime-[double]$r0.PercentProcessorTime)/$dt),1))) } }; $r0=$r
+ if($${!!force} -or ($null -ne $c -and $c -ge 60)){ $q=@{}; $qt=0.0; foreach($x in Get-CimInstance Win32_PerfRawData_PerfProc_Process -Property Name,IDProcess,PercentProcessorTime,Timestamp_Sys100NS){ if($x.Name -notin '_Total','Idle'){ $q["$($x.IDProcess)|$($x.Name -replace '#\\d+$','')"]=[double]$x.PercentProcessorTime; $qt=[double]$x.Timestamp_Sys100NS } }
+  if($q0 -and $qt -gt $qt0){ $sum=@{}; foreach($k in $q.Keys){ if($q0.ContainsKey($k)){ $v=100*($q[$k]-$q0[$k])/($qt-$qt0)/$n; if($v -gt 0){ $id,$nm=$k -split '\\|',2; if($v -ge 1 -and $nm -match '^(svchost|powershell|pwsh)$'){ $nm=Name $id $nm }; $sum[$nm]=[double]$sum[$nm]+$v } } }
+   $p=@($sum.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5 | ForEach-Object { @{n=[string]$_.Key;c=[math]::Round($_.Value,1)} }) }; $q0=$q; $qt0=$qt }else{ $q0=$null }
+ ConvertTo-Json -Compress -Depth 3 -InputObject @{c=$c;p=$p}; $rest=${every * 1000}-$sw.ElapsedMilliseconds; if($rest -gt 0){ Start-Sleep -Milliseconds $rest } }`;
+const BS = store("busy.json"), BU = {ev: [], days: {}, S: A.busyLog(), job: null, ready: null, at: 0, c: null};
+const loadBusy = () => BU.ready ||= BS.load().then(j => { const ok = e => e && e.from > 0 && e.to >= e.from && Array.isArray(e.p); BU.ev = [].concat(j?.ev || [], j?.open || []).filter(ok); BU.days = j?.days && typeof j.days === "object" ? j.days : {}; if (BU.ev.length) renderStatus(); }, e => note("Busy log: " + why(e)));
+const saveBusy = () => { BU.at = Date.now(); return BS.save(() => { BU.ev = BU.ev.slice(-1000); for (const d of Object.keys(BU.days).sort().slice(0, -100)) delete BU.days[d]; return {ev: BU.ev, days: BU.days, open: A.busyNow(BU.S)}; }).catch(e => note("Busy log: " + why(e))); };
+function busyTick(x) { if (x.c == null) return; const t = Date.now(), S = BU.S, dt = S.last ? t - S.last : 0, was = !!S.open, d = new Date(t).toLocaleDateString("sv"); if (dt < 6e4) BU.days[d] = Math.round((BU.days[d] || 0) + dt / 1000); BU.c = x.c; const ev = A.busyStep(S, {c: x.c, p: [].concat(x.p || [])}, t); BU.ev.push(...ev);
+  if (!was && S.open && pref.get("busytell", false)) { const e = A.busyNow(S), w = A.busyWho(e); notify(`The processor has been busy for 3 minutes${w ? `, mostly with ${A.prog(w)}` : ""}.`).catch(e => note(why(e))); } if (ev.length || was !== !!S.open || t - BU.at > 3e5) saveBusy(); if (VIEW === "slow") renderBusy(); if (ev.length) renderStatus(); }
+async function busy() { if (!pref.get("busylog", true) || !areaOn("fix") || P.pc === undefined) { BU.job?.stop(); BU.job = null; return; } await loadBusy(); await heartbeat(); if (BU.job || !pref.get("busylog", true)) return; const me = BU.job = ps(BUSYQ(15), {onLine: l => { if (BU.job === me) { let x; try { x = JSON.parse(l); } catch { return; } try { busyTick(x); } catch (e) { note("Busy log: " + why(e)); } } }}), again = () => { if (BU.job === me) { BU.job = null; setTimeout(busy, 6e4); } }; me.done.then(again, again); }
+const busyWords = (since, when) => { const s = A.busySum(BU.ev, since); return s.n ? `The processor was kept busy ${A.times(s.n)} ${when}, for ${A.span(s.ms)} in all.` : `No busy spells ${when}.`; };
+function renderBusy() { const on = pref.get("busylog", true), since = Date.now() - 30 * DAY, now = A.busyNow(BU.S), l = [...BU.ev, ...(now ? [now] : [])], s = A.busySum(l, since), w = Object.entries(BU.days).filter(([d]) => new Date(d + "T23:59:59") > since).reduce((a, [, v]) => a + v, 0) * 1000, who = n => esc(n ? A.prog(n) : "No single program"); $("#buon").checked = on; $("#butell").checked = pref.get("busytell", false); $("#bust").textContent = !on ? "Not watching." : BU.c == null ? "Starting…" : now ? `Busy since ${day(now.from)}.` : `Watching. The processor is ${Math.round(BU.c)}% busy.`;
+  $("#bul").innerHTML = !w && !l.length ? "" : `<p>${busyWords(since, "in the last 30 days")}${w >= 6e4 ? ` The app was watching for ${A.span(w)}.` : ""}</p>${s.n ? table(["Mostly because of", "Times", "In all"], s.by.slice(0, 8).map(([n, b]) => [who(n), b.n, A.span(b.ms)])) + `<details><summary>Each time</summary>${table(["When", "How long", "Processor", "Busiest programs"], [...l].filter(e => e.to > since).reverse().slice(0, 60).map(e => [esc(day(e.from)), A.span(e.to - e.from), e.c + "%", e.p.map(([n, c]) => `${esc(A.prog(n))} ${c}%`).join(", ") || "Not read"]))}</details><div class="bar"><button class="sm" data-do="tool:task">Open Task Manager</button></div>` : ""}`; }
+
+/* ---------- did the fix work ---------- */
+const TS = store("tries.json"); let TR = [], TRL = null, TRYING = null, SOLR = [];
+const loadTries = () => TRL ||= TS.load().then(j => { TR = (Array.isArray(j) ? j : []).filter(x => x && typeof x.key === "string" && x.at > 0); }, e => note("Fixes tried: " + why(e)));
+const saveTries = () => TS.save(() => TR = TR.slice(-200)).catch(e => note("Fixes tried: " + why(e)));
+async function addTry(x, act) { await loadTries(); if (!TL) return; const at = Date.now(), y = {id: at + "-" + ++jobN, key: x.key, kind: x.kind, n: x.name, act, at}; y.before = A.hits(y, TL, at - TRYMS, at); TR = TR.filter(o => o.key !== y.key || o.res); TR.push(y); await saveTries(); if (VIEW === "solver") renderSolver(); say("Noted. The app will tell you in two weeks whether it helped."); }
+async function judgeTries() { await loadTries(); if (!TL) return; const end = []; for (const x of TR) if (!x.res) { const r = A.tried(x, TL, day); if (r.done) { x.res = r; end.push(x); } } if (!end.length) return; await saveTries(); if (alertOn("atry")) for (const x of end.slice(0, 3)) await notify(`${x.n}: ${x.res.t}. ${x.res.d}`); }
+const triedRows = () => [...TR].reverse().slice(0, 20).map(x => { const r = A.tried(x, TL, day); return `<div class="f"><span class="t ${r.lv}">${LAB[r.lv]}</span><div><b style="font-weight:600">${esc(x.n)}: ${esc(r.t[0].toLowerCase() + r.t.slice(1))}</b><p>${esc(x.act)} on ${esc(day(x.at))}. ${esc(r.d)}</p><div class="bar"><button class="sm" data-untry="${esc(x.id)}">Forget</button></div></div></div>`; }).join("");
+const solRow = (x, kind) => { const h = checkRow(x); if (!x.key || !x.b) return h; const on = TR.find(t => t.key === x.key && !t.res), i = SOLR.push({key: x.key, kind, name: x.name}) - 1; return h.replace(/^<div class="f">/, `<div class="f" data-sol="${i}">`).replace(/<\/div><\/div><\/div>$/, `${on ? `<span class="note">Trying a fix since ${esc(day(on.at))}</span>` : `<button class="sm" data-tried="${i}">I tried something</button>`}</div></div></div>`); };
+function bindNew() {
+  $("#sol").addEventListener("click", async e => { const t = e.target.closest("[data-tried]"), u = e.target.closest("[data-untry]"), f = e.target.closest('[data-do^="fix:"]'), r = e.target.closest("[data-sol]"); try { if (f) TRYING = r ? {x: SOLR[+r.dataset.sol], id: f.dataset.do.slice(4)} : null; if (t) { t.disabled = true; await addTry(SOLR[+t.dataset.tried], "You tried something"); } if (u) { TR = TR.filter(x => x.id !== u.dataset.untry); await saveTries(); renderSolver(); } } catch (x) { say("Couldn't do that: " + why(x)); } });
+  $("#sroot").addEventListener("change", renderGrow); $("#gwf").onchange = renderGrow; $("#gwauto").onchange = e => { pref.set("gwauto", e.target.checked); e.target.checked ? autoLook() : stopAuto(); };
+  $("#buon").onchange = e => { pref.set("busylog", e.target.checked); if (!e.target.checked && BU.S.last) { const x = A.busyNow(BU.S); if (x) BU.ev.push(x); BU.S = A.busyLog(); BU.c = null; saveBusy(); } busy(); renderBusy(); }; $("#butell").onchange = e => pref.set("busytell", e.target.checked);
+  setTimeout(autoLook, 18e4); setInterval(autoLook, 6e5);
+}
+
 /* ---------- self-test: each step returns a line, throws on failure, or returns {w} when it works with a gap ---------- */
-const BUILD = "2026-12-30.5"; let STR = [];
+const BUILD = "2027-01-01"; let STR = [];
 const TESTS = [
   ["PowerShell", async () => { const j = await psJson("@{v=$PSVersionTable.PSVersion.ToString();m=[string]$ExecutionContext.SessionState.LanguageMode}|ConvertTo-Json -Compress"); if (j.m !== "FullLanguage") throw new Error("restricted to " + j.m); return "version " + j.v; }],
   ["App folder", async () => { const f = jobPath("tmp"); await D.fs.writeFile(f, "ok ✓", "utf8"); const t = await readText(f); await D.fs.rm(f, {force: true}); if (t !== "ok ✓") throw new Error("read back something else"); return "can write and read"; }],
@@ -1568,6 +1678,8 @@ const TESTS = [
   ["Who's home", async () => { const j = await psJson(SWEEPQ([], false), {strict: false}); if (!j || j.none) return {w: "no network"}; await loadOui(); return N.mac(j.mac) ? `router found, ${OUI.size} makers${await oldNet("state.json") ? ", homenet data found" : ""}` : {w: "the router's address wasn't listed"}; }],
   ["Identify devices", async () => { const s = await loadNet(); if (!s.home.length) return {w: "confirm your home network under Who's home first"}; const j = await psJson(IDQ(s.home), {strict: false}); if (!j?.mine) return {w: "not on your home network"}; const n = Object.keys(readIds(j)).length, t = `${plural([].concat(j.m || []).length, "mDNS answer")}, ${plural([].concat(j.s || []).length, "UPnP answer")}, ${plural(n, "device")} recognised`; return n ? t : {w: t}; }],
   ["Outage log", async () => { let g = null; await heartbeat(); const h = ps(OUTQ(), {onLine: l => { try { g ||= JSON.parse(l); } catch {} if (g) h.stop(); }}); await h.done.catch(e => { if (!g) throw e; }); await loadOut(); if (!g) throw new Error("no reading"); if (OU.bad) throw new Error("the saved log can't be read"); return g.n != null ? `works, ${pref.get("outlog", false) ? "recording" : "switched off"}` : {w: "works, but the internet didn't answer"}; }],
+  ["Busy log", async () => { await heartbeat(); const l = []; const h = ps(BUSYQ(3, true), {onLine: x => { try { const j = JSON.parse(x); if (j.c != null) l.push(j); } catch {} if (l.length > 1) h.stop(); }}), lim = setTimeout(h.stop, 25e3); await h.done.catch(() => {}); clearTimeout(lim); if (!l.length) throw new Error("Windows gave no processor reading in 25 seconds"); const n = [].concat(l.at(-1).p || []).length, t = `processor ${Math.round(l.reduce((a, x) => a + x.c, 0) / l.length)}% on average over ${l.length * 3} seconds, ${plural(n, "program")} read, ${pref.get("busylog", true) ? "watching" : "switched off"}`; return n ? t : {w: t}; }],
+  ["Folder growth", async () => { await loadGrow(); const l = Object.values(GH).flat(); return `${plural(l.length, "saved look")}${l.length ? `, ${Math.max(...l.map(x => x.d.length))} folders in the largest` : ""}, weekly look ${pref.get("gwauto", true) ? "on" : "off"}`; }],
   ["Forecasts", async () => { VOLH = null; const l = await forecasts(), n = Object.values(await volPast()).reduce((a, x) => a + x.length, 0); return `${plural(n, "past drive reading")}, ${l.map(x => x.days != null ? `${x.days} days` : x.k === "wait" ? "too early" : "steady").join(", ") || "nothing to forecast"}`; }],
   ["Wi-Fi and pings", async () => { let g = null; const h = ps(MONQ(3), {onLine: l => { try { g ||= JSON.parse(l); } catch {} if (g) h.stop(); }}); await h.done.catch(e => { if (!g) throw e; }); if (!g) throw new Error("no reading"); const i = N.ifaces(g.i || ""), n = N.nets(g.w || "").length, t = `${plural(i.length, "adapter")}, ${plural(n, "access point")}, scan ${g.s ? "works" : "not started"}, router ${g.r ?? "no answer"}, internet ${g.n ?? "no answer"}`; return i.length && n && g.s && g.n != null ? t : {w: t}; }],
   ["Bluetooth", async () => { const j = await psJson(BTQ, {strict: false}); return j.radio ? `radio found, ${plural([].concat(j.dev || []).length, "paired device")}` : {w: "no radio found"}; }],
@@ -1583,7 +1695,7 @@ try{ ${NUCORE}$ses='pahate-overwatch-test'; NetOn; try{ Start-Sleep 1; try{ $nul
 async function selfTest() {
   const b = $("#stgo"), l = [...TESTS, ...($("#stad").checked ? [ADTEST] : [])], lab = {ok: "OK", warn: "Partly", bad: "Fail", info: "…"}; b.disabled = $("#stcp").disabled = true; STR = l.map(([n]) => ({n, lv: "info", d: "waiting"}));
   const draw = () => $("#stl").innerHTML = STR.map(x => `<div class="f"><span class="t ${x.lv}">${lab[x.lv]}</span><div>${esc(x.n)} <span class="note">${esc(x.d)}${x.ms ? `, ${(x.ms / 1000).toFixed(1)} s` : ""}</span></div></div>`).join("");
-  STBUSY = true; draw(); for (let i = 0; WBUSY && i < 300; i++) { $("#stst").textContent = "Waiting for the app's own checks to finish…"; await new Promise(f => setTimeout(f, 1000)); }
+  STBUSY = true; stopAuto(); draw(); for (let i = 0; WBUSY && i < 300; i++) { $("#stst").textContent = "Waiting for the app's own checks to finish…"; await new Promise(f => setTimeout(f, 1000)); }
   for (const [i, [n, fn]] of l.entries()) { $("#stst").textContent = `${n} (${i + 1} of ${l.length})`; STR[i].d = "running"; draw(); const t0 = Date.now(); let tm;
     try { const v = await Promise.race([fn(), new Promise((_, no) => { tm = setTimeout(() => no(new Error("no answer after two minutes")), 12e4); })]); STR[i] = {n, lv: v?.w ? "warn" : "ok", d: v?.w || v}; } catch (e) { STR[i] = {n, lv: "bad", d: why(e).slice(0, 400)}; note(`Self-test, ${n}: ${why(e)}`); } clearTimeout(tm); STR[i].ms = Date.now() - t0; draw(); }
   const c = k => STR.filter(x => x.lv === k).length; $("#stst").textContent = `${c("ok")} passed, ${c("warn")} partly, ${c("bad")} failed.`; b.disabled = $("#stcp").disabled = false; STBUSY = false; if (!SECT) watch();
@@ -1628,7 +1740,7 @@ const POINT = `try{ Checkpoint-Computer -Description 'Before a pahate-overwatch 
 `;
 const total = l => { const m = l.join("\n").match(/^TOTAL\|(\d+)\|(\d+)/m); return m ? {n: +m[1], b: +m[2]} : null; };
 async function fix(id) {
-  if (JOB) return say("Something is still running."); const x = FIXES.find(x => x.id === id); show("fixes");
+  if (JOB) { TRYING = null; return say("Something is still running."); } const x = FIXES.find(x => x.id === id); show("fixes"); if (!viewOn("fixes")) return; if (x.admin && !CFG.admin) { TRYING = null; return say(ADMINOFF); }
   const bar = $("#fxbar"), st = $("#fxst"), out = $("#fxout"), pr = $("#fxprog"), stop = $("#fxstop"); let info = x.d, lines = [], mine = null, ran = false;
   const run = (body, admin) => { mine = JOB = ps(body, {admin, strict: true, onLine: l => { l = l.replace(/\0/g, "").trim(); if (!l) return;   // sfc writes UTF-16
     const m = l.match(/(\d+(?:\.\d+)?)\s*%/); if (m && l.length < 90) { pr.hidden = false; pr.firstChild.style.width = Math.min(100, m[1]) + "%"; return; }
@@ -1641,16 +1753,16 @@ async function fix(id) {
     if (JOB) return say("Something is still running.");
     reset(x.t + ": running…"); stop.hidden = !!x.admin;
     ran = true; if (await run(body(yes.x), x.admin)) throw new Error(lines[lines.length - 1] || "It stopped with an error.");
-    const m = total(lines); st.textContent = m ? `Cleared ${plural(m.n, "file")}, ${size(m.b)}.` : x.ok; await logChange(`${x.t}: ${m ? st.textContent : "finished"}`, yes.x ? {k: "point"} : null);
+    const m = total(lines); st.textContent = m ? `Cleared ${plural(m.n, "file")}, ${size(m.b)}.` : x.ok; await logChange(`${x.t}: ${m ? st.textContent : "finished"}`, yes.x ? {k: "point"} : null); if (TRYING?.id === id) await addTry(TRYING.x, x.t);
   } catch (e) { if (ran) logChange(`${x.t}: didn't finish`, x.point ? {k: "point"} : null); st.textContent = "Not finished: " + why(e); note(x.t + ": " + why(e)); }
-  finally { if (JOB === mine) JOB = null; if (!JOB) stop.hidden = pr.hidden = true; renderFixes(); }
+  finally { TRYING = null; if (JOB === mine) JOB = null; if (!JOB) stop.hidden = pr.hidden = true; renderFixes(); }
 }
 
 /* ---------- storage ---------- */
 let SJOB = null, TREE = null, AT = 0;
 async function loadDrives() { const s = $("#sroot"); if (s.options.length) return;
   let d = []; try { d = [].concat(await psJson("ConvertTo-Json -Compress -InputObject @([IO.DriveInfo]::GetDrives()|Where-Object{$_.DriveType -eq 'Fixed' -and $_.IsReady}|ForEach-Object{@{p=$_.Name;f=$_.AvailableFreeSpace}})") || []); } catch (e) { say(why(e)); }
-  if (!s.options.length) s.innerHTML = [...d.map(x => [x.p, `Drive ${x.p.replace(/\\$/, "")} (${size(+x.f)} free)`]), [win(P.home), "Only my own files"]].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+  if (!s.options.length) { s.innerHTML = [...d.map(x => [x.p, `Drive ${x.p.replace(/\\$/, "")} (${size(+x.f)} free)`]), [win(P.home), "Only my own files"]].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); renderGrow(); } }
 const MINSZ = 25 * 1048576;
 /* Walks the folders once. Links are skipped so nothing is counted twice, and online-only cloud files count as zero
    because they take no space. Prints folders and files of 25 MB or more; the rest is shown as one line. */
@@ -1666,15 +1778,15 @@ while($q.Count){ $i=$q.Pop(); $own=[long]0
 for($i=$P.Count-1;$i -gt 0;$i--){ $S[$U[$i]]+=$S[$i] }
 for($i=0;$i -lt $P.Count;$i++){ if($i -eq 0 -or $S[$i] -ge ${MINSZ}){ "D|$i|$($U[$i])|$($S[$i])|$(if($i){[IO.Path]::GetFileName($P[$i])}else{$P[0]})" } }
 "E|$n|$no"`;
-async function scan() {
-  if (SJOB) return; const root = $("#sroot").value; if (!root) return; const st = $("#sscst"), T = {d: new Map(), f: [], root}; let end = null;
-  $("#sscan").disabled = true; $("#sstop").hidden = false; st.textContent = "Looking…";
-  SJOB = ps(WALK(root), {strict: true, onLine: l => { const [k, ...a] = l.split("|");
-    if (k === "P") st.textContent = `${(+a[0]).toLocaleString()} files so far, in ${a[1].slice(0, 70)}`;
-    else if (k === "F") T.f.push({u: +a[0], s: +a[1], m: a[2], n: a.slice(3).join("|")});
+function walk(root, {low, onProgress = () => {}} = {}) { const T = {d: new Map(), f: [], root}; let end = null; const h = ps((low ? "try{ [Diagnostics.Process]::GetCurrentProcess().PriorityClass='BelowNormal' }catch{}\n" : "") + WALK(root), {strict: true, onLine: l => { const [k, ...a] = l.split("|");
+    if (k === "P") onProgress(a); else if (k === "F") T.f.push({u: +a[0], s: +a[1], m: a[2], n: a.slice(3).join("|")});
     else if (k === "D") T.d.set(+a[0], {i: +a[0], u: +a[1], s: +a[2], n: a.slice(3).join("|")}); else if (k === "E") end = a; }});
-  try { await SJOB.done; if (!end) throw new Error("The look didn't finish."); T.f.sort((a, b) => b.s - a.s); TREE = T; AT = 0; renderStorage();
-    st.textContent = `${(+end[0]).toLocaleString()} files, ${size(T.d.get(0).s)}.` + (+end[1] ? ` ${plural(+end[1], "folder")} couldn't be read and ${+end[1] === 1 ? "is" : "are"} not counted.` : ""); }
+  return {T, stop: h.stop, done: h.done.then(() => { if (!end) throw new Error("The look didn't finish."); T.f.sort((a, b) => b.s - a.s); return end; })}; }
+async function scan() {
+  if (SJOB) return; const root = $("#sroot").value; if (!root) return; const st = $("#sscst"); stopAuto(); $("#sscan").disabled = true; $("#sstop").hidden = false; st.textContent = "Looking…";
+  SJOB = walk(root, {onProgress: a => { st.textContent = `${(+a[0]).toLocaleString()} files so far, in ${a[1].slice(0, 70)}`; }}); const T = SJOB.T;
+  try { const end = await SJOB.done; TREE = T; AT = 0; renderStorage();
+    st.textContent = `${(+end[0]).toLocaleString()} files, ${size(T.d.get(0).s)}.` + (+end[1] ? ` ${plural(+end[1], "folder")} couldn't be read and ${+end[1] === 1 ? "is" : "are"} not counted.` : ""); keepLook(T).catch(e => note("Folder sizes: " + why(e))); }
   catch (e) { st.textContent = why(e); }
   SJOB = null; $("#sscan").disabled = false; $("#sstop").hidden = true;
 }
@@ -1900,7 +2012,7 @@ async function addPlugin(f) { const dir = P.diag + "/plugins"; if (!f) return;
   $("#pfile").value = ""; loadPlugins(); }
 
 /* ---------- settings ---------- */
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], TASK = "-TaskPath '\\SystemTools\\' -TaskName 'WeeklyDiagnostics'";   // same task as the .exe
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], TASK = "-TaskPath '\\" + DIRN + "\\' -TaskName 'WeeklyDiagnostics'";   // same task as the .exe
 async function loadSchedule() {
   try { const j = await psJson(`$t=Get-ScheduledTask ${TASK} -ErrorAction SilentlyContinue; if($t){$i=$t|Get-ScheduledTaskInfo; @{at=[string]$t.Triggers[0].StartBoundary;days=[int]$t.Triggers[0].DaysOfWeek;san=[bool]("$($t.Actions[0].Execute) $($t.Actions[0].Arguments)" -match 'Sanitize');next=if($i.NextRunTime){$i.NextRunTime.ToString('s')};last=if($i.LastRunTime.Year -gt 2000){$i.LastRunTime.ToString('s')}}|ConvertTo-Json -Compress}else{'{}'}`);
     $("#srem").disabled = !j.at; $("#sst").textContent = j.at ? `On. Next run ${j.next ? day(j.next) : "not set"}${j.last ? ", last ran " + day(j.last) : ""}.` : "Off. Choose a day and time to run the diagnostic every week.";
@@ -1930,9 +2042,9 @@ function about() { $("#about").innerHTML = `<p>Diagnostic engine version ${esc(V
 const TABS = {home: "Home", findings: "Findings", solver: "Solver", timeline: "Timeline", hardware: "Hardware", security: "Security", backup: "Backups", dumps: "Crash dumps", fixes: "Fixes", storage: "Storage", startup: "Startup", updates: "App updates", slow: "Slow PC", people: "Who's home", wifi: "Wi-Fi", bluetooth: "Bluetooth", nethealth: "Connection health", usage: "Apps online", outages: "Outage log", internet: "Internet check", survey: "Wi-Fi survey", nettools: "Capture", changes: "Changes", reports: "Reports", weekly: "This week", compare: "Compare", bug: "Bug report", settings: "Settings", plugins: "Plugins", selftest: "Self-test"};
 const GROUPS = {home: ["Home", ["home"]], health: ["Health", ["findings", "solver", "timeline", "hardware", "security", "backup", "dumps"]], fix: ["Fix", ["fixes", "storage", "startup", "updates", "slow", "changes"]], network: ["Network", ["people", "wifi", "bluetooth", "nethealth", "usage", "outages", "internet", "survey", "nettools"]], reports: ["Reports", ["reports", "weekly", "compare", "bug"]], settings: ["Settings", ["settings", "plugins", "selftest"]]};
 const groupOf = v => Object.keys(GROUPS).find(g => GROUPS[g][1].includes(v)), lastIn = {};
-function show(v) { VIEW = v; all("[data-view]").forEach(e => e.hidden = e.dataset.view !== v); const g = groupOf(v), subs = GROUPS[g][1]; lastIn[g] = v;
+function show(v) { if (!CFG.done) v = "setup"; else if (!viewOn(v)) { CFGWHY = `${GROUPS[groupOf(v)][0]} is switched off. Switch it on here to use that page.`; v = "settings"; } const setup = v === "setup"; $("#tabs").hidden = $("#facts").hidden = setup; $(".find").hidden = setup; $(setup ? "#cfgat" : "#cfgin").append($("#cfg")); if (setup || v === "settings") drawCfg(); if (setup) { VIEW = v; all("[data-view]").forEach(e => e.hidden = e.dataset.view !== v); $("#subs").hidden = true; return; } const why0 = v === "settings" && !$("#cfgwhy").hidden; VIEW = v; all("[data-view]").forEach(e => e.hidden = e.dataset.view !== v); const g = groupOf(v), subs = GROUPS[g][1]; lastIn[g] = v;
   all("#tabs button").forEach(b => { b.setAttribute("aria-selected", b.dataset.group === g); }); $("#subs").hidden = subs.length < 2; $("#subs").innerHTML = subs.map(k => `<button role="tab" data-go="${k}" aria-selected="${k === v}">${TABS[k]}</button>`).join("");
-  if (v === "reports") renderReports(); if (v === "plugins") loadPlugins(); if (v === "bug") openBug(); if (v === "fixes") renderFixes(); if (v === "storage") loadDrives(); if (v === "startup" && !UPS) loadStartup(); if (v === "timeline" && !TL) loadTimeline(); if (v === "security") SEC ? renderSecurity() : loadSecurity(); if (v === "backup") BK ? renderBackup() : loadBackup(); if (v === "updates" && !UPD) loadUpdates(); if (v === "changes") loadChanges(); netShow(v); advShow(v); if (v === "hardware") HW ? renderHardware() : loadHardware(); live(); window.scrollTo(0, 0); }
+  if (v === "reports") renderReports(); if (v === "plugins") loadPlugins(); if (v === "bug") openBug(); if (v === "fixes") renderFixes(); if (v === "storage") loadDrives(); if (v === "startup" && !UPS) loadStartup(); if (v === "timeline" && !TL) loadTimeline(); if (v === "security") SEC ? renderSecurity() : loadSecurity(); if (v === "backup") BK ? renderBackup() : loadBackup(); if (v === "updates" && !UPD) loadUpdates(); if (v === "changes") loadChanges(); netShow(v); advShow(v); if (v === "hardware") HW ? renderHardware() : loadHardware(); live(); window.scrollTo(0, 0); if (why0) $("#cfg").scrollIntoView(); }
 function search() {
   const q = $("#q").value.trim().toLowerCase(), h = $("#hits"), hit = []; if (!q) return h.hidden = true;
   const add = (t, s, go) => { if ((t + " " + s).toLowerCase().includes(q)) hit.push({t, s, go}); };
@@ -1948,7 +2060,7 @@ function search() {
   all("#hits [data-h]").forEach(b => b.onclick = () => { h.hidden = true; $("#q").value = ""; hit[b.dataset.h].go(); });
 }
 function bind() {
-  $("#tabs").innerHTML = Object.entries(GROUPS).map(([k, [v]]) => `<button role="tab" data-group="${k}">${v}</button>`).join("");
+  drawTabs();
   document.addEventListener("click", e => { const b = e.target.closest("[data-go]"), sc = e.target.closest("[data-scan]"); const gr = e.target.closest("[data-group]"), todo = e.target.closest("[data-do]"); if (gr) show(lastIn[gr.dataset.group] || GROUPS[gr.dataset.group][1][0]);
     if (todo) { const [k, v] = todo.dataset.do.split(":"); ({tool, go: show, fix, run: runDiag})[k](v); } if (b) show(b.dataset.go); if (sc) { show("storage"); loadDrives().then(() => { const o = [...$("#sroot").options].find(o => o.value.startsWith(sc.dataset.scan)); if (o) { $("#sroot").value = o.value; scan(); } }); } if (!e.target.closest(".find")) $("#hits").hidden = true; });
   $("#tools").innerHTML = Object.entries(TOOLS).slice(0, 10).map(([k, v]) => `<button class="sm" data-tool="${k}">${v[0]}</button>`).join(""); all("[data-tool]").forEach(b => b.onclick = () => tool(b.dataset.tool));
@@ -1962,7 +2074,7 @@ function bind() {
   $("#fq").oninput = $("#fl").onchange = $("#fs").onchange = renderFindings;
   $("#fxstop").onclick = () => JOB?.stop(); $("#fxlist").onclick = e => { const b = e.target.closest("[data-fix]"); if (b) fix(b.dataset.fix); };
   $("#sscan").onclick = scan; $("#sstop").onclick = () => SJOB?.stop(); $("#ure").onclick = loadStartup; $("#uq").oninput = renderStartup;
-  bindBug(); bindAlerts(); bindMore(); bindNet(); bindAdv(); $("#gzip").onchange = e => openZip(e.target.files[0]); $("#glist").onclick = e => { const b = e.target.closest("[data-g]"); if (b) openRun(GUESTS[b.dataset.g]); };
+  bindBug(); bindAlerts(); bindMore(); bindNet(); bindAdv(); bindNew(); bindCfg(); $("#gzip").onchange = e => openZip(e.target.files[0]); $("#glist").onclick = e => { const b = e.target.closest("[data-g]"); if (b) openRun(GUESTS[b.dataset.g]); };
   $("#tlre").onclick = loadTimeline; $("#tlk").onchange = $("#tlq").oninput = renderTimeline; $("#hwre").onclick = () => loadHardware(); $("#hwad").onclick = () => loadHardware(true);
   $("#pfile").onchange = e => addPlugin(e.target.files[0]); $("#pdir").onclick = () => D.shell.openPath(win(P.diag + "/plugins")).catch(e => say(why(e)));
   $("#sset").onclick = () => setSchedule(true); $("#srem").onclick = () => setSchedule(false); $("#xsave").onclick = saveFolders; $("#sman").onclick = () => D.permissions.manage().catch(e => say(why(e)));
