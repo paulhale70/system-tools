@@ -25,8 +25,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
   section ported from homenet: who's home, Wi-Fi, Bluetooth, connection
   health, a room-by-room survey with floor plans, and packet capture. A crash
   and update solver, internet use by program, an outage log, device
-  identification, forecasts for drives and batteries, and a weekly summary. Shares its engine, history and settings with
-  the `.exe`.
+  identification, forecasts for drives and batteries, and a weekly summary. Shows which folders
+  grew, logs what keeps the processor busy, and says two weeks later whether
+  a fix helped. Name, color and sections can be chosen in Settings. Shares
+  its engine, history and settings with the `.exe`.
+- **New: public edition, Rigkeeper**, built with `app/build-public.mjs`. A
+  first-run setup, with network scanning and administrator features off
+  until switched on.
 
 ## [1.6.0] - 2026-12-24
 
