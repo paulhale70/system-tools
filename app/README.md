@@ -18,13 +18,15 @@ The pages sit under six sections: Home, Health, Fix, Network, Reports and Settin
 | **Hardware** | Drive wear and temperature, battery capacity and memory. Also estimates when a drive will be full or a drive or battery worn out, from the daily readings and past runs. One reading a day is kept in `%LOCALAPPDATA%\SystemTools\hardware-history.json` |
 | **Fixes** | Repair Windows files, reset the network, sync the clock, clear temporary files and more. Shows the commands and waits for an OK |
 | **Storage** | Largest folders and files on a drive, with drill-down and Recycle Bin. Windows, programs, app data and the standard folders are locked. Windows' own folder can read high, because it stores some files under two names. **What's growing** keeps one look a week at the Windows drive, while the app is open, and shows which folders grew |
-| **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed |
+| **Startup** | Programs that start with Windows, on or off. Uses the same records as Task Manager. Scheduled tasks and services are not listed. **How long Windows takes to start** reads Windows' own startup log (administrator), shows whether starts got slower and what changed just before |
 | **Security** | Antivirus, firewall, encryption, Windows updates, administrator accounts and permission prompts. What Windows doesn't report is shown as unknown, not as a problem |
 | **Backups** | File History, OneDrive folder backup and a few well-known backup programs, plus a button for backups you make yourself |
 | **App updates** | Newer versions of installed programs, through winget. Shows the commands and waits for an OK |
+| **Drivers** | Saves a copy of the drivers from PC and device makers, and can go back to a saved one. The driver in use is saved first, and nothing is deleted from Windows' driver store. Storage and system drivers can be saved but not changed here. Copies are in `%LOCALAPPDATA%\SystemTools\drivers` |
 | **Slow PC** | Records the processor, memory and busiest drive for 1 to 10 minutes and names what was the limit. Doesn't measure the graphics card. **When the PC was busy** notes each time the processor stays busy for 3 minutes or more, and which programs caused it |
 | **Who's home** | Devices on your home network, whose they are, and who is home or away. Asks before the first check, and only checks networks you confirmed. **Identify devices** asks them what they are, over mDNS and UPnP. Kept in `%LOCALAPPDATA%\SystemTools\network.json` |
 | **Wi-Fi** | Signal, channels and how crowded they are, your access points, and nearby and saved networks |
+| **Adapter test** | Tests each connected Wi-Fi adapter in turn, in one place: signal, lost pings, and a 25 MB download from Cloudflare that can be switched off. Says which adapter was better in each place |
 | **Bluetooth** | Paired devices, and nearby low energy gadgets on request |
 | **Connection health** | Pings the router and 1.1.1.1 each second while open, says which side a problem is on, and lists events |
 | **Wi-Fi survey** | Ten readings per room, advice, floor plans with a heat map, and an HTML report |

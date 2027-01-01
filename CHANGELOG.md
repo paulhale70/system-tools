@@ -27,7 +27,8 @@ versioning follows [Semantic Versioning](https://semver.org/).
   and update solver, internet use by program, an outage log, device
   identification, forecasts for drives and batteries, and a weekly summary. Shows which folders
   grew, logs what keeps the processor busy, and says two weeks later whether
-  a fix helped. Name, color and sections can be chosen in Settings. Shares
+  a fix helped. Compares Wi-Fi adapters, tracks how long Windows takes to
+  start, and saves drivers so a bad one can be undone. Name, color and sections can be chosen in Settings. Shares
   its engine, history and settings with the `.exe`.
 - **New: public edition, Rigkeeper**, built with `app/build-public.mjs`. A
   first-run setup, with network scanning and administrator features off
